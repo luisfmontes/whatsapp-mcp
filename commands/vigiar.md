@@ -2,7 +2,7 @@
 description: Watch a WhatsApp conversation without spending tokens while idle, and wake up when the person writes
 ---
 
-Watch `$ARGUMENTS` (a contact name, phone number, or `--auto` flag appended to either). This command runs `scripts/watch_chat.py` as a background Monitor: it costs nothing while nobody writes, and produces one notification per burst of incoming messages.
+Watch `$ARGUMENTS` (a contact name, phone number, or `--auto` flag appended to either; with `--auto`, optionally `--chamado <ticket key>`, e.g. `--chamado STEC-120`, the ticket the automatic replies are billed to — see step 6). This command runs `scripts/watch_chat.py` as a background Monitor: it costs nothing while nobody writes, and produces one notification per burst of incoming messages.
 
 ## 1. Resolve the contact
 
@@ -32,7 +32,7 @@ python "<script>" --db "<messages.db>" --chat "<jid>" [--chat "<jid-lid>"] --sta
 
 `<status url>` is the `/api/status` of **the bridge of the account resolved in step 1**, never a fixed port: multi-account, `http://127.0.0.1:<accounts.json[alias].port>/api/status`; single account, the server's `WHATSAPP_API_BASE_URL` with `/status` appended (e.g. `http://localhost:3005/api` → `http://localhost:3005/api/status`). Without it the watch cannot tell a quiet chat from a dead bridge: `messages.db` stays readable when the bridge dies, and the wait just goes silent.
 
-Arm it with Monitor, `timeout_ms: 1800000` (30 minutes — Monitor's own cap), description naming the contact. **Do not** use an unbounded shell wrapper; `watch_chat.py` already runs its own loop and exits on its own via its `END:` line, so the command Monitor runs is exactly the one above.
+Arm it with Monitor, `timeout_ms: 1800000` (30 minutes — Monitor's own cap), description naming the contact and, when armed with `--chamado`, the ticket key too (e.g. `vigia <contact> --auto --chamado STEC-120`), so every re-arm and every reply later in the conversation can read the key back from it. **Do not** use an unbounded shell wrapper; `watch_chat.py` already runs its own loop and exits on its own via its `END:` line, so the command Monitor runs is exactly the one above.
 
 When the Monitor call reports its timeout expired with **no** `END:` event seen, the watch is still live inside the process that got killed at the 30-minute cap — re-arm immediately with the **same `--state` file** (never `--include-unanswered` on a re-arm; that flag only matters on a first run with no state yet, and the file already exists by now). Keep re-arming until either an `END:` line appears or the person says to stop.
 
@@ -100,6 +100,14 @@ The footer is **not** the standard skill footer; use exactly:
 ```
 
 (This command's brief calls for a stronger disclaimer than the skill's default footer, since nobody reviewed this specific reply before it went out.)
+
+**Hours of the reply (`--chamado`).** An automatic reply is work done in Luís's name for that contact, and it is billed to the ticket given in `--chamado`. Right after a burst's reply is **sent** (text or file), register it with the command the session-start context provides for this (the time-tracking plugin's item `(e)`, `registrar_resposta_automatica.py`), with the path and `--sessao` exactly as that context gives them:
+
+- `--chamado` = the key from the Monitor description;
+- `--de` = the timestamp of the **first** incoming message of the burst this reply answers (from `get_message_context`), in ISO 8601 with its offset or converted to UTC with `Z`;
+- no `--ate`: it defaults to now, the moment of sending.
+
+One registration per reply sent. A round that only read, or that stopped and asked Luís instead of sending, registers nothing. If the command prints `RECUSADO:`, tell Luís the line as it came and do not retry with a wider window — a wider `--de` would bill his own work in that session to the contact's ticket. If the session context has no such command, say once that the replies' hours are not being recorded, and keep watching. Without `--chamado`, nothing is registered.
 
 **First-person call-to-action rule (message-standards, rule 2):** avoid phrases like "message me" or "let me know" right before the footer — the "me" becomes ambiguous between the contact and the assistant that just identified itself below. Two solutions: (a) end the message at the content without any call-to-action, and let the footer close it; or (b) name Luís explicitly ("any questions, message Luís" or, in Portuguese, "Qualquer dúvida, chama o Luís").
 
