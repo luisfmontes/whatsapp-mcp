@@ -475,5 +475,27 @@ class TestBridgeStatus(WatchChatTestCase):
         self.assertIn("NEW MESSAGES (1)", line)
 
 
+class TestSaveState(unittest.TestCase):
+    def test_q_save_state_espera_o_leitor_soltar_o_arquivo(self):
+        # Windows refuses os.replace while someone holds the state file open,
+        # and the watch used to die with PermissionError on its own state.
+        # Elsewhere the replace just succeeds and this passes trivially.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("watch_chat_under_test", SCRIPT)
+        wc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wc)
+        with tempfile.TemporaryDirectory() as d:
+            path = str(Path(d) / "state.json")
+            Path(path).write_text("{}", encoding="utf-8")
+            held = open(path, encoding="utf-8")
+            threading.Timer(0.3, held.close).start()
+            try:
+                wc.save_state(path, 1.0, {"a"}, 2.0)
+            finally:
+                held.close()
+            saved = json.loads(Path(path).read_text(encoding="utf-8"))
+            self.assertEqual(saved["last_activity"], 2.0)
+
+
 if __name__ == "__main__":
     unittest.main()

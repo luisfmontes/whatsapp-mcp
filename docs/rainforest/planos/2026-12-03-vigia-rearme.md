@@ -24,7 +24,7 @@ desfecho: estender
   2. reescreve o `last_activity` do estado para uma hora atrás;
   3. rearma com `--idle-do-arme` e `idle=3.0`, espera, por até 10 s, o estado registrar o arme, e depois 0,5 s para a vigia ler o banco algumas vezes;
   4. insere uma mensagem e espera `NEW MESSAGES (1)` com o texto dela, e não `END:`.
-- O `save_state` tenta o `os.replace` de novo, por até 2 s, quando o Windows recusa com `PermissionError` porque alguém está lendo o estado (achado da revisão, volta 3: o `test_o` lê o arquivo enquanto a vigia grava).
+- O `save_state` tenta o `os.replace` de novo, por até 2 s, quando o Windows recusa com `PermissionError` porque alguém está lendo o estado (achado da revisão, volta 3: o `test_o` lê o arquivo enquanto a vigia grava). O `test_q_save_state_espera_o_leitor_soltar_o_arquivo` segura o estado aberto por 0,3 s e exige que o `save_state` grave; sem o retry, fica vermelho no Windows.
 - O teste novo `test_p_rearme_simples_continua_contando_do_estado`: mesmo estado de uma hora atrás, rearme sem a flag com `idle=30`, e espera `END:` com exit 0.
 
 mutacao:
@@ -32,7 +32,7 @@ mutacao:
   de: `    if args.idle_do_arme:`
   para: `    if False:`
   bateria: `python -m unittest scripts/test_watch_chat.py`
-pronto quando: `python -m unittest scripts/test_watch_chat.py` imprime `Ran 16 tests` e `OK`, e sai 0. Com a mutação, o `test_o` falha. Com a mutação inversa (`if True:`, o ocioso sempre do arme), o `test_p` falha porque não recebe `END:`. E `grep -c "idle-do-arme" commands/vigiar.md` dá 2 ou mais.
+pronto quando: `python -m unittest scripts/test_watch_chat.py` imprime `Ran 17 tests` e `OK`, e sai 0. Com a mutação, o `test_o` falha. Com a mutação inversa (`if True:`, o ocioso sempre do arme), o `test_p` falha porque não recebe `END:`. E `grep -c "idle-do-arme" commands/vigiar.md` dá 2 ou mais.
 
 ### 2. O `vigiar.md` lê o fio inteiro, relê na volta da compactação e limita o "pode ir" [tipo: docs]
 atende: D2, D3, D4
