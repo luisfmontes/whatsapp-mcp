@@ -1,0 +1,87 @@
+{
+  "slug": "2026-12-03-vigia-rearme",
+  "titulo": "Vigia: ocioso conta do rearme, e o fio inteiro a cada evento",
+  "criado_em": "2026-12-03",
+  "arqueologia": {
+    "status": "pendente"
+  },
+  "design": {
+    "status": "aprovado",
+    "em": "2026-12-03"
+  },
+  "plano": {
+    "status": "ok",
+    "em": "2026-12-03"
+  },
+  "executar": {
+    "status": "ok",
+    "catraca_mutacao": "2026-12-03",
+    "comando": "python -m unittest scripts/test_watch_chat.py; mutacoes if False / if True / sem retry em watch_chat.py",
+    "saida": "Ran 17 tests ... OK (exit 0); if False: test_o FAILED; if True: test_p FAILED; sem retry: test_q FAILED 5/5 (PermissionError WinError 5)",
+    "mutacao": [
+      {
+        "tarefa": 1,
+        "resultado": "vermelho",
+        "fixture": "test_o_rearme_com_estado_antigo_nao_nasce_vencido"
+      },
+      {
+        "tarefa": 2,
+        "resultado": "n/a",
+        "motivo": "texto de comando, nenhum codigo le o vigiar.md"
+      }
+    ],
+    "em": "2026-12-03",
+    "flakes": [
+      {
+        "tarefa": 1,
+        "gate": "python -m unittest scripts/test_watch_chat.py (test_b)",
+        "voltas": [
+          0
+        ]
+      }
+    ]
+  },
+  "revisar": {
+    "status": "ok",
+    "snapshot": {
+      "head": "38fa3862faec38f432898a5f3d9cde64976a3b99",
+      "caminhos_sujos": []
+    },
+    "vereditos": [
+      {
+        "agente": "rainforest-mind:revisor",
+        "agente_id": "afe26e4d9db9ef65f",
+        "veredito": "ok",
+        "em": "2026-12-03",
+        "transcrito": "~/.claude/projects/C--Projetos-rainforest-mind/af88b3da-9b7e-437a-b4cb-929fcbec4384/subagents/agent-afe26e4d9db9ef65f.jsonl"
+      }
+    ],
+    "voltas": 5,
+    "achados": 2,
+    "base": "e2d7fdff",
+    "head": "38fa3862faec38f432898a5f3d9cde64976a3b99",
+    "resumo": "Volta 1 reprovou o D1 (rearme sem fim); Q1 A do Luis aplicada. Voltas 2-4 trouxeram achados corrigidos na branch. Volta 5 ok, com dois [baixa] sem conserto: ruido preexistente do stub de bridge truncada e Timer do test_q sem join (inofensivo).",
+    "em": "2026-12-03"
+  },
+  "verificar": {
+    "status": "ok",
+    "comando": "python -m unittest scripts/test_watch_chat.py",
+    "sensor_externo": "python -m unittest scripts/test_watch_chat.py",
+    "saida": "5 rodadas: rodada 1 Ran 17 tests FAILED (failures=1) test_b recebeu END no lugar da 2a rajada (flake registrado; sozinho 15/15 verde); rodadas 2-5 Ran 17 tests OK exit 0. Tarefa 2: grep -c idle-do-arme 3, is_from_me 1, reply to 1, compaction 1, environment Luís authorized 1, standard routine 1; git diff origin/main -- commands/vigiar.md sem linha removida da secao 5 nem da lista de excecoes da 6",
+    "tarefas": [
+      {
+        "tarefa": 1,
+        "status": "ok"
+      },
+      {
+        "tarefa": 2,
+        "status": "ok"
+      }
+    ],
+    "em": "2026-12-03",
+    "head": "38fa3862faec38f432898a5f3d9cde64976a3b99"
+  },
+  "fechar": {
+    "status": "pendente"
+  }
+}

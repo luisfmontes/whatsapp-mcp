@@ -1,0 +1,102 @@
+Data: 2026-12-03
+Termos: idle, last_activity, rearme, vigia
+
+$ gh issue list --state all --search "idle" --limit 200 --json number,title,state
+[]
+
+
+$ gh issue list --state all --search "last_activity" --limit 200 --json number,title,state
+[]
+
+
+$ gh issue list --state all --search "rearme" --limit 200 --json number,title,state
+[]
+
+
+$ gh issue list --state all --search "vigia" --limit 200 --json number,title,state
+[{"number":56,"state":"OPEN","title":"download_media: 410 media_gone em documento recém-chegado (bridge saudável)"},{"number":52,"state":"CLOSED","title":"vigiar --auto: assistente para e pede ok fora das excecoes da secao 6"},{"number":45,"state":"CLOSED","title":"vigiar: timeout unico do /api/status vira falso 'BRIDGE: desconectada'"},{"number":35,"state":"CLOSED","title":"vigiar: carregar message-standards antes de enviar, áudio pelo whisper local e histórico antes de interpretar"}]
+
+
+$ gh pr list --state all --search "idle" --limit 200 --json number,title,state
+[{"number":32,"state":"MERGED","title":"feat: /whatsapp:vigiar watches a chat without spending tokens while idle"}]
+
+
+$ gh pr list --state all --search "last_activity" --limit 200 --json number,title,state
+[]
+
+
+$ gh pr list --state all --search "rearme" --limit 200 --json number,title,state
+[]
+
+
+$ gh pr list --state all --search "vigia" --limit 200 --json number,title,state
+[{"number":58,"state":"MERGED","title":"vigiar --auto --chamado: registra a hora da resposta enviada"},{"number":53,"state":"MERGED","title":"vigiar --auto: envio direto ao contato vigiado fora das excecoes"},{"number":39,"state":"MERGED","title":"docs(vigiar): padrão de mensagens, áudio e histórico"},{"number":7,"state":"MERGED","title":"feat: /api/status e watchdog de reconexao (fatia b da colheita)"}]
+
+
+$ git ls-remote --heads origin | grep -F "idle"
+(vazio)
+
+$ git ls-remote --heads origin | grep -F "last_activity"
+(vazio)
+
+$ git ls-remote --heads origin | grep -F "rearme"
+(vazio)
+
+$ git ls-remote --heads origin | grep -F "vigia"
+413e76f3d67838f88881cbd467be036e4bb305f7	refs/heads/docs/vigiar-padrao-audio-historico
+2f1cee6f4da4a1d58c045312e8286169a30169a4	refs/heads/fix/45-vigia-timeout
+
+$ git log --all --grep="idle" --oneline
+71e6879 feat: /whatsapp:vigiar watches a chat without spending tokens while idle (#32)
+
+$ git log --all --grep="last_activity" --oneline
+(vazio)
+
+$ git log --all --grep="rearme" --oneline
+(vazio)
+
+$ git log --all --grep="vigia" --oneline
+e2d7fdf vigiar --auto --chamado: registra a hora da resposta enviada (#58)
+4d6cbb9 vigiar --auto --chamado: registra a hora da resposta enviada
+e482190 Estado: fechar ok do vigiar-auto-direto (PR #53 mergeado) (#54)
+c40a966 vigiar --auto: envio direto ao contato vigiado fora das excecoes (#53)
+431a40d Merge pull request #46 from luisfmontes/fix/45-vigia-timeout
+2f1cee6 fix(vigiar): timeout isolado do /api/status não vira "desconectada"
+76a07d4 Merge pull request #39 from luisfmontes/docs/vigiar-padrao-audio-historico
+413e76f docs(vigiar): arquivo sem legenda e conteudo vazio apos transcricao
+0328f5d fix(vigiar): engine api preservada e caminhos de falha da transcricao
+9912e4c docs(vigiar): diretorio do servidor e env carregado por plataforma
+51d8e1e docs(vigiar): transcrição de áudio alvo e regra do "me"
+299459e feat(transcribe): targeted message transcription com --message-id
+fa13019 docs(vigiar): audio pelo transcribe.py e busca com query
+64e665f docs(vigiar): padrão, áudio e histórico
+5a55724 Merge pull request #33 from luisfmontes/feat/vigiar-bridge-status
+adfc27d fix(vigiar): cut-off status response reports bridge down, not a crash
+253b734 feat(vigiar): watch_chat reports bridge down and back via --status-url
+71e6879 feat: /whatsapp:vigiar watches a chat without spending tokens while idle (#32)
+
+$ cat <dados>/ideias.jsonl
+{"id":"vigias-dependem-do-bridge-whatsapp","titulo":"Dependencia nao declarada: as rondas dos vigias quebram junto com o bridge do WhatsApp"}
+{"id":"vigia-de-resposta-whatsapp-sem-token","titulo":"Vigia de resposta no WhatsApp: script barato observa um chat específico, sem gastar token"}
+{"id":"batedor-vigia-de-repos-ancorado","titulo":"Vigia semanal que varre repos/skills ancorado nos problemas abertos, e relata sem plantar"}
+{"id":"hook-de-horas-sequestra-o-vigia","titulo":"O hook de apontamento de horas pergunta o chamado dentro do vigia"}
+{"id":"nivel-de-autonomia-declarado-no-briefing-do-vigia","titulo":"Vigia declara se e L1 (reporta), L2 (age com portao) ou L3 (age sozinho)"}
+{"id":"orcamento-e-run-log-por-loop-de-vigia","titulo":"Teto de gasto e diario de execucao por vigia, nao so heartbeat"}
+{"id":"recorrencia-de-vigia-com-prova-por-passo","titulo":"Separar falha persistente de intermitente no ERROS.md por prova de passo, nao por ronda de log"}
+{"id":"obs-vigia-buscar-historico-antes-de-interpretar","titulo":"Vigia: contato retomando assunto antigo exige busca no historico antes de interpretar"}
+{"id":"obs-vigiar-auto-estimativa-2026-10-08","titulo":"vigiar --auto segurou resposta pedindo aprovação"}
+{"id":"obs-vigiar-escopo-do-chat-2026-10-08","titulo":"Pendências do vigia misturaram o outro número do mesmo contato"}
+{"id":"obs-vigia-uma-conversa-por-assunto","titulo":"Vigia so na conversa do assunto da sessao"}
+{"id":"obs-2026-10-08-vigia-auto-nao-pede-ok","titulo":"Vigia em --auto nao para pra pedir ok por mudanca de escopo"}
+{"id":"obs-2026-10-13-vigia-auto-codigo-advpl","titulo":"Vigia --auto mandou código ADVPL sem verificar"}
+{"id":"vigia-auto-pediu-ok-para-mensagem-simples","titulo":"Vigia em --auto pediu ok para mensagem simples"}
+{"id":"vigia-auto-dispensa-confirmar-envio-do-pedido","titulo":"Vigia --auto ativa dispensa confirmar o envio pedido no mesmo turno"}
+{"id":"pedido-po-vigia-virou-q-em-vez-de-executar","titulo":"Pedido do PO na vigia subiu como Q ao Luis em vez de ser executado"}
+{"id":"vigia-religada-perdeu-pode-ir","titulo":"Vigia religada nao avisou o pode ir do Rangel"}
+{"id":"vigia-aviso-perdido-na-compactacao","titulo":"Vigia detectou 4 mensagens do Rangel e nenhuma virou resposta"}
+{"id":"vigia-auto-ler-mensagens-do-luis-no-fio","titulo":"Vigia auto: ler as mensagens do Luis no fio antes de agir ou perguntar"}
+{"id":"vigia-auto-pode-compilar-estendeu-ambiente","titulo":"Vigia --auto estendeu a compilacao a outro ambiente do cliente pelo 'pode compilar' do testador"}
+{"id":"obs-2026-11-19-vigia-idle-conta-da-ultima-atividade","titulo":"Vigia parou cedo: --idle do watch_chat conta da ultima atividade da conversa"}
+{"id":"vigia-auto-parou-em-decisao-de-conteudo-2026-11-27","titulo":"Vigia --auto parou duas vezes para perguntar o que a recomendada já respondia"}
+
+

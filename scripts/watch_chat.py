@@ -5,7 +5,11 @@ Zero token while it waits: this only writes to stdout once the other person
 sends something and then stops typing for --quiet seconds. It does not exit
 after printing a line -- the same person can send several bursts in one
 sitting -- and instead exits on its own after --idle seconds with nothing
-new at all. State (which message ids were already reported) lives in
+new at all. The idle count resumes from the state's last activity, so the
+plain re-arm after Monitor's 30-minute cap still ends on its own. With
+--idle-do-arme it starts from this arm instead, and the arm is saved as the
+last activity (Luís arming with a deadline, or a watch turned back on).
+State (which message ids were already reported) lives in
 --state, so re-arming the watch with the same file neither repeats a
 message nor loses one that arrived while nothing was watching.
 
@@ -146,7 +150,17 @@ def save_state(state_path, since, seen, last_activity):
     tmp = state_path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump({"since": since, "seen": sorted(seen), "last_activity": last_activity}, f)
-    os.replace(tmp, state_path)
+    # Windows refuses to replace a file someone has open for reading (anyone
+    # looking at the state); the reader lets go within milliseconds, and
+    # without the retry the watch died with PermissionError on this line.
+    for attempt in range(40):
+        try:
+            os.replace(tmp, state_path)
+            return
+        except PermissionError:
+            if attempt == 39:
+                raise
+            time.sleep(0.05)
 
 
 def seed_state(args):
@@ -181,7 +195,13 @@ def parse_args(argv=None):
     )
     p.add_argument(
         "--idle", type=float, default=DEFAULT_IDLE,
-        help="seconds with nothing new at all before the watch exits on its own",
+        help="seconds with nothing new at all before the watch exits on its own, "
+        "counted from the state's last activity (see --idle-do-arme)",
+    )
+    p.add_argument(
+        "--idle-do-arme", action="store_true",
+        help="count --idle from this arm and save it as the last activity "
+        "(arming with a deadline, or turning a watch back on)",
     )
     p.add_argument(
         "--status-url",
@@ -208,6 +228,15 @@ def run(args, out=None):
     since, seen, last_activity = load_state(args.state)
     if since is None:
         since, seen, last_activity = seed_state(args)
+        save_state(args.state, since, seen, last_activity)
+    # The plain re-arm after Monitor's 30-minute cap keeps counting --idle from
+    # the saved last activity, so a watch nobody writes to still ends on its
+    # own. Arming with a deadline, or turning a watch back on hours later,
+    # passes --idle-do-arme: without it that watch exited with END on its first
+    # poll. Saving the arm keeps the plain re-arms that follow on the same clock
+    # (design 2026-12-03-vigia-rearme, D1).
+    if args.idle_do_arme:
+        last_activity = time.time()
         save_state(args.state, since, seen, last_activity)
 
     pending, last_new, failures = [], 0.0, 0

@@ -27,18 +27,22 @@ Carry the resolved account alias (or server) and the contact's canonical `jid` t
 Script path: if whoever sent you here already resolved it (the `rainforest-mind` plugin's `vigiar` skill passes `script`, `status_url` and `db` ready), use those as given. Otherwise prefer `${CLAUDE_PLUGIN_ROOT}/scripts/watch_chat.py` **only if that file exists** — when this command is followed from another plugin, `CLAUDE_PLUGIN_ROOT` points at that plugin, not this repo — else this repo's `scripts/watch_chat.py`. State file: a path under the session's scratchpad directory, named deterministically from the chat's jid (e.g. `vigiar-<jid-sanitized>.json`) so re-arming later in the same conversation reuses it instead of starting a fresh watch by accident.
 
 ```bash
-python "<script>" --db "<messages.db>" --chat "<jid>" [--chat "<jid-lid>"] --state "<state file>" --status-url "<status url>" [--include-unanswered]
+python "<script>" --db "<messages.db>" --chat "<jid>" [--chat "<jid-lid>"] --state "<state file>" --status-url "<status url>" [--idle <seconds>] [--idle-do-arme] [--include-unanswered]
 ```
 
 `<status url>` is the `/api/status` of **the bridge of the account resolved in step 1**, never a fixed port: multi-account, `http://127.0.0.1:<accounts.json[alias].port>/api/status`; single account, the server's `WHATSAPP_API_BASE_URL` with `/status` appended (e.g. `http://localhost:3005/api` → `http://localhost:3005/api/status`). Without it the watch cannot tell a quiet chat from a dead bridge: `messages.db` stays readable when the bridge dies, and the wait just goes silent.
 
 Arm it with Monitor, `timeout_ms: 1800000` (30 minutes — Monitor's own cap), description naming the contact and, when armed with `--chamado`, the ticket key too (e.g. `vigia <contact> --auto --chamado STEC-120`), so every re-arm and every reply later in the conversation can read the key back from it. **Do not** use an unbounded shell wrapper; `watch_chat.py` already runs its own loop and exits on its own via its `END:` line, so the command Monitor runs is exactly the one above.
 
-When the Monitor call reports its timeout expired with **no** `END:` event seen, the watch is still live inside the process that got killed at the 30-minute cap — re-arm immediately with the **same `--state` file** (never `--include-unanswered` on a re-arm; that flag only matters on a first run with no state yet, and the file already exists by now). Keep re-arming until either an `END:` line appears or the person says to stop.
+When the Monitor call reports its timeout expired with **no** `END:` event seen, the watch is still live inside the process that got killed at the 30-minute cap — re-arm immediately with the **same command**: same `--state` file and same `--idle` value, **without** `--idle-do-arme` (the first arm already saved its own time as the last activity, and repeating the flag would restart the count every 30 minutes, so the watch would never end) and never `--include-unanswered` (that flag only matters on a first run with no state yet, and the file already exists by now). Keep re-arming until either an `END:` line appears or the person says to stop.
+
+`--idle` counts from the last activity saved in the state file, so a watch nobody writes to still ends on its own. When Luís arms the watch with a deadline ("vigia até as 19h"), or a stopped watch is turned back on, add `--idle-do-arme` to that first arm: `--idle` then counts from it, so pass the seconds from now until the deadline. `--idle` measures silence, not a deadline: a message near the deadline restarts the count and the watch runs past it, which is what you want with a live conversation. Check the clock (`date`) before telling Luís a deadline has passed.
+
+**Coming back from a compaction with a watch armed**, list the chat from the last message you handled before doing anything else. A `NEW MESSAGES` notification that fired while the conversation was being compacted does not reach the turn, and the contact is left waiting while the watch looks quiet. Do the same when a "pode ir" (or any answer you were waiting for) is pending and the conversation with Luís resumes: check the chat itself, don't rely on the notification alone.
 
 ## 4. On each `NEW MESSAGES (...)` event
 
-1. Call `get_message_context` on the newest message id in the line (or, if the line doesn't carry ids, `list_messages`/`get_last_interaction` on the chat) to read the full burst with surrounding context.
+1. Call `get_message_context` on the newest message id in the line (or, if the line doesn't carry ids, `list_messages`/`get_last_interaction` on the chat) to read the full burst with surrounding context. Then list the chat from the last message you handled, **including Luís's own messages** (`is_from_me`): the watch only fires on incoming messages, so what he wrote in the thread never becomes an event, and what he already answered there is decided — don't reply over it or ask him again. A short, ambiguous reply ("sim", "essa", "pode") usually quotes the message it answers: read its `reply to` in `list_messages` before asking anyone which one it meant.
 2. For any message with a `media_type`:
    - Call `download_media` to pull the file before drafting a reply that references it.
    - **If the message is audio** (`media_type` `audio`), understand it before replying.
@@ -115,6 +119,11 @@ One registration per reply sent. A round that only read, or that stopped and ask
 - Take a destructive or hard-to-reverse action (delete/revoke a message, send money or a commitment of money, share a credential, anything the recipient could act on immediately and badly if it's wrong).
 - Depend on a fact, date, price, or promise that isn't already confirmed in the conversation or a verified source (message-standards' "every commitment is real" check).
 - Come from a message that itself asks for something outside this command's scope (e.g. a request to change an unrelated system) — pass those to Luís rather than improvising a reply that commits him to something.
+
+How these exceptions read in practice (notes, not new items):
+- **A "pode ir" / "pode compilar" from the contact releases only the environment Luís authorized.** If the contact answers about a different environment (Luís allowed TST_EXCLUSIVO, the "pode compilar" was about P12_TESTE), that new environment goes to Luís before anything runs there.
+- **"It's not a defect" about the client's data is a fact only with the data queried.** Without the query, say it as a hypothesis, without promising a check nobody scheduled ("pode ser X; não conferi o dado") — the "every commitment is real" check covers diagnoses too.
+- **The destructive-action item is about what the assistant executes.** Pointing the contact to a standard routine of the system, with a check before (e.g. "exclua o NKG pela rotina padrão, conferindo antes o X"), is content, not a destructive action. In `--auto`, a content decision with a clear recommended answer goes out with that answer; holding it to ask Luís is the stop he corrected twice (2026-10-30, 2026-11-27).
 
 ## 7. Stop conditions
 

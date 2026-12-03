@@ -7,6 +7,7 @@ runs in a couple of seconds.
 
 Run: python -m unittest scripts/test_watch_chat.py -v
 """
+import json
 import queue
 import sqlite3
 import subprocess
@@ -245,6 +246,65 @@ class TestBurstDetection(WatchChatTestCase):
         self.proc.wait(timeout=5)
         self.assertEqual(self.proc.returncode, 0)
 
+    def test_o_rearme_com_estado_antigo_nao_nasce_vencido(self):
+        # Design 2026-12-03-vigia-rearme, D1: a watch re-armed long after its
+        # last message used to measure --idle from the saved last_activity and
+        # exit with END on its first poll, before the next message arrived.
+        self.start_watch(extra_args=["--from-now"])
+        self.insert("primeira, antes do rearme")
+        first = self.next_line(timeout=5)
+        self.assertIn("NEW MESSAGES (1)", first)
+        self._stop_proc()
+
+        # The previous arm's last activity was an hour ago.
+        state = json.loads(Path(self.state_path).read_text(encoding="utf-8"))
+        state["last_activity"] = time.time() - 3600
+        Path(self.state_path).write_text(json.dumps(state), encoding="utf-8")
+
+        self.start_watch(idle=3.0, extra_args=["--from-now", "--idle-do-arme"])
+        # Wait (bounded) for the arm to reach the state file: a fixed sleep
+        # lost to a slow interpreter start about once in seven runs.
+        saved, deadline = {}, time.time() + 10
+        while time.time() < deadline:
+            try:
+                saved = json.loads(Path(self.state_path).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                saved = {}
+            if saved.get("last_activity", 0) > time.time() - 60:
+                break
+            time.sleep(0.05)
+        self.assertGreater(saved.get("last_activity", 0), time.time() - 60,
+                           "--idle-do-arme did not save the arm as the last activity")
+        # Let the watch poll a few times before the message exists: a watch
+        # still on the old clock would print END here.
+        time.sleep(0.5)
+        self.insert("pode ir")
+        line = self.next_line(timeout=5)
+        self.assertIsNotNone(line)
+        self.assertFalse(line.startswith("END:"), f"re-armed watch was born expired: {line!r}")
+        self.assertIn("NEW MESSAGES (1)", line)
+        self.assertIn("pode ir", line)
+
+    def test_p_rearme_simples_continua_contando_do_estado(self):
+        # D1, the other half: the plain re-arm after Monitor's 30-minute cap
+        # keeps counting --idle from the saved last activity, so a watch nobody
+        # writes to still ends on its own instead of re-arming forever.
+        self.start_watch(extra_args=["--from-now"])
+        self.insert("primeira, antes do rearme")
+        self.assertIn("NEW MESSAGES (1)", self.next_line(timeout=5))
+        self._stop_proc()
+
+        state = json.loads(Path(self.state_path).read_text(encoding="utf-8"))
+        state["last_activity"] = time.time() - 3600
+        Path(self.state_path).write_text(json.dumps(state), encoding="utf-8")
+
+        self.start_watch(idle=30, extra_args=["--from-now"])
+        line = self.next_line(timeout=5)
+        self.assertIsNotNone(line, "plain re-arm restarted the idle count and never ended")
+        self.assertTrue(line.startswith("END:"), f"expected END, got: {line!r}")
+        self.proc.wait(timeout=5)
+        self.assertEqual(self.proc.returncode, 0)
+
     def test_f_include_unanswered_pega_mensagem_pendente_no_primeiro_run(self):
         # This is the prototype bug this task fixes: with an empty state and
         # --from-now (the default), a message already sitting in the chat
@@ -413,6 +473,28 @@ class TestBridgeStatus(WatchChatTestCase):
         line = self.next_line(timeout=5)
         self.assertIsNotNone(line)
         self.assertIn("NEW MESSAGES (1)", line)
+
+
+class TestSaveState(unittest.TestCase):
+    def test_q_save_state_espera_o_leitor_soltar_o_arquivo(self):
+        # Windows refuses os.replace while someone holds the state file open,
+        # and the watch used to die with PermissionError on its own state.
+        # Elsewhere the replace just succeeds and this passes trivially.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("watch_chat_under_test", SCRIPT)
+        wc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(wc)
+        with tempfile.TemporaryDirectory() as d:
+            path = str(Path(d) / "state.json")
+            Path(path).write_text("{}", encoding="utf-8")
+            held = open(path, encoding="utf-8")
+            threading.Timer(0.3, held.close).start()
+            try:
+                wc.save_state(path, 1.0, {"a"}, 2.0)
+            finally:
+                held.close()
+            saved = json.loads(Path(path).read_text(encoding="utf-8"))
+            self.assertEqual(saved["last_activity"], 2.0)
 
 
 if __name__ == "__main__":
