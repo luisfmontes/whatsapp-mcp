@@ -150,7 +150,17 @@ def save_state(state_path, since, seen, last_activity):
     tmp = state_path + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump({"since": since, "seen": sorted(seen), "last_activity": last_activity}, f)
-    os.replace(tmp, state_path)
+    # Windows refuses to replace a file someone has open for reading (anyone
+    # looking at the state); the reader lets go within milliseconds, and
+    # without the retry the watch died with PermissionError on this line.
+    for attempt in range(40):
+        try:
+            os.replace(tmp, state_path)
+            return
+        except PermissionError:
+            if attempt == 39:
+                raise
+            time.sleep(0.05)
 
 
 def seed_state(args):

@@ -22,8 +22,9 @@ desfecho: estender
 - O teste novo `test_o_rearme_com_estado_antigo_nao_nasce_vencido`:
   1. arma a vigia, recebe uma mensagem e derruba o processo;
   2. reescreve o `last_activity` do estado para uma hora atrás;
-  3. rearma com `--idle-do-arme` e `idle=3.0`, espera 1,0 s (o interpretador sobe e faz a primeira leitura) e confere que o estado gravou o arme;
+  3. rearma com `--idle-do-arme` e `idle=3.0`, espera, por até 10 s, o estado registrar o arme, e depois 0,5 s para a vigia ler o banco algumas vezes;
   4. insere uma mensagem e espera `NEW MESSAGES (1)` com o texto dela, e não `END:`.
+- O `save_state` tenta o `os.replace` de novo, por até 2 s, quando o Windows recusa com `PermissionError` porque alguém está lendo o estado (achado da revisão, volta 3: o `test_o` lê o arquivo enquanto a vigia grava).
 - O teste novo `test_p_rearme_simples_continua_contando_do_estado`: mesmo estado de uma hora atrás, rearme sem a flag com `idle=30`, e espera `END:` com exit 0.
 
 mutacao:
