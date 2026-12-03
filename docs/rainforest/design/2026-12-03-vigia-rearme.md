@@ -1,4 +1,4 @@
-# Vigia: ocioso conta do rearme, e o fio inteiro a cada evento
+# Vigia: arme com prazo conta o ocioso de agora, e o fio inteiro a cada evento
 
 ## Objetivo
 Entre 2026-11-16 e 2026-11-27 a vigia falhou quatro vezes com um contato esperando resposta. Os registros estão em `~/.rainforest/ideias.jsonl`:
@@ -25,7 +25,7 @@ Entre 2026-11-16 e 2026-11-27 a vigia falhou quatro vezes com um contato esperan
 
 ## Avaliado e descartado
 - **O ocioso sempre a partir do arme** (a primeira versão do D1). O Monitor derruba o processo a cada 30 min e o `vigiar.md` manda rearmar. Com o relógio zerado em todo arme, o `END` das 2h nunca chegava, e a vigia só parava quando o Luís mandava. O revisor mediu isso com um harness na base e na branch.
-- **Flag `--ate HH:MM` no `watch_chat.py`.** Com o `--idle-do-arme`, quem arma calcula o `--idle` a partir de agora, e o prazo bate. A flag seria uma segunda forma de dizer a mesma coisa.
+- **Flag `--ate HH:MM` no `watch_chat.py`.** Com o `--idle-do-arme`, quem arma calcula o `--idle` a partir de agora, e com o chat calado a vigia encerra no prazo. Uma mensagem perto do prazo reinicia a contagem e a vigia passa dele, o que é o desejado: não se larga uma conversa ativa no meio. Um teto absoluto cortaria justo esse caso.
 - **Notificar a compactação por hook.** A vigia já usa o Monitor, que avisa uma vez por linha. A perda acontece na compactação, que está fora do alcance deste repositório. A defesa possível é ler o fio na volta (D3).
 
 ## Fora de escopo

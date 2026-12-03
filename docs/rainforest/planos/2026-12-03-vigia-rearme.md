@@ -1,4 +1,4 @@
-# Plano: vigia — ocioso conta do rearme, e o fio inteiro a cada evento
+# Plano: vigia — arme com prazo conta o ocioso de agora, e o fio inteiro a cada evento
 
 Design: docs/rainforest/design/2026-12-03-vigia-rearme.md
 
