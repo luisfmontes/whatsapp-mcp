@@ -9,28 +9,29 @@ Design: docs/rainforest/design/2026-12-03-vigia-rearme.md
 
 ## Tarefas
 
-### 1. O ocioso conta a partir do arme [tipo: implementar]
+### 1. O arme com prazo conta o ocioso a partir de agora [tipo: implementar]
 atende: D1
 prova: `python -m unittest scripts.test_watch_chat.TestBurstDetection.test_o_rearme_com_estado_antigo_nao_nasce_vencido`
-arquivos: `scripts/watch_chat.py`, `scripts/test_watch_chat.py`, `README.md` (emenda do executar: a frase do `--idle` na seção do vigiar)
+arquivos: `scripts/watch_chat.py`, `scripts/test_watch_chat.py`, `README.md` (emenda do executar: a frase do `--idle` na seção do vigiar), `commands/vigiar.md` (seção 3: quando usar `--idle-do-arme`, e o rearme sem ela)
 depende de: nenhuma
 busca:
 - repo | grep -n "last_activity" scripts/watch_chat.py | `load_state` (:140) devolve o salvo, e o `run` (:208, :261) mede o ocioso a partir dele
-- catalogo | pulado: troca de uma atribuição no `run` que já existe
+- catalogo | pulado: uma flag nova no `parse_args` e um `if` no `run`, que já existem
 desfecho: estender
-- Em `run`, depois de carregar ou semear o estado, `last_activity` passa a ser o horário atual, com um comentário citando o D1. A docstring do módulo e o help do `--idle` passam a dizer que o ocioso conta a partir do arme.
+- Flag nova `--idle-do-arme` (`store_true`). Em `run`, depois de carregar ou semear o estado, com a flag ligada `last_activity` passa a ser o horário atual e é gravado no estado, com um comentário citando o D1. Sem a flag, nada muda. A docstring do módulo e o help do `--idle` dizem de onde o ocioso conta.
 - O teste novo `test_o_rearme_com_estado_antigo_nao_nasce_vencido`:
   1. arma a vigia, recebe uma mensagem e derruba o processo;
   2. reescreve o `last_activity` do estado para uma hora atrás;
-  3. rearma com `idle=1.5` e insere uma mensagem 0,3 s depois;
-  4. espera `NEW MESSAGES (1)` com o texto dela, e não `END:`.
+  3. rearma com `--idle-do-arme` e `idle=3.0`, espera 1,0 s (o interpretador sobe e faz a primeira leitura) e confere que o estado gravou o arme;
+  4. insere uma mensagem e espera `NEW MESSAGES (1)` com o texto dela, e não `END:`.
+- O teste novo `test_p_rearme_simples_continua_contando_do_estado`: mesmo estado de uma hora atrás, rearme sem a flag com `idle=30`, e espera `END:` com exit 0.
 
 mutacao:
   arquivo: `scripts/watch_chat.py`
-  de: `    last_activity = time.time()  # D1: o ocioso conta do arme, não do last_activity salvo`
-  para: `    last_activity = last_activity`
+  de: `    if args.idle_do_arme:`
+  para: `    if False:`
   bateria: `python -m unittest scripts/test_watch_chat.py`
-pronto quando: `python -m unittest scripts/test_watch_chat.py` imprime `Ran 15 tests` e `OK`, e sai 0. Com a mutação, o `test_o` falha porque recebe `END:` no lugar de `NEW MESSAGES`.
+pronto quando: `python -m unittest scripts/test_watch_chat.py` imprime `Ran 16 tests` e `OK`, e sai 0. Com a mutação, o `test_o` falha. Com a mutação inversa (`if True:`, o ocioso sempre do arme), o `test_p` falha porque não recebe `END:`. E `grep -c "idle-do-arme" commands/vigiar.md` dá 2 ou mais.
 
 ### 2. O `vigiar.md` lê o fio inteiro, relê na volta da compactação e limita o "pode ir" [tipo: docs]
 atende: D2, D3, D4

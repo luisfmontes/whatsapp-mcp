@@ -261,14 +261,39 @@ class TestBurstDetection(WatchChatTestCase):
         state["last_activity"] = time.time() - 3600
         Path(self.state_path).write_text(json.dumps(state), encoding="utf-8")
 
-        self.start_watch(idle=1.5, extra_args=["--from-now"])
-        time.sleep(0.3)
+        self.start_watch(idle=3.0, extra_args=["--from-now", "--idle-do-arme"])
+        # Long enough for the interpreter to start and poll once: without the
+        # flag doing its job, END would come out before the message exists.
+        time.sleep(1.0)
+        saved = json.loads(Path(self.state_path).read_text(encoding="utf-8"))
+        self.assertGreater(saved["last_activity"], time.time() - 60,
+                           "--idle-do-arme did not save the arm as the last activity")
         self.insert("pode ir")
         line = self.next_line(timeout=5)
         self.assertIsNotNone(line)
         self.assertFalse(line.startswith("END:"), f"re-armed watch was born expired: {line!r}")
         self.assertIn("NEW MESSAGES (1)", line)
         self.assertIn("pode ir", line)
+
+    def test_p_rearme_simples_continua_contando_do_estado(self):
+        # D1, the other half: the plain re-arm after Monitor's 30-minute cap
+        # keeps counting --idle from the saved last activity, so a watch nobody
+        # writes to still ends on its own instead of re-arming forever.
+        self.start_watch(extra_args=["--from-now"])
+        self.insert("primeira, antes do rearme")
+        self.assertIn("NEW MESSAGES (1)", self.next_line(timeout=5))
+        self._stop_proc()
+
+        state = json.loads(Path(self.state_path).read_text(encoding="utf-8"))
+        state["last_activity"] = time.time() - 3600
+        Path(self.state_path).write_text(json.dumps(state), encoding="utf-8")
+
+        self.start_watch(idle=30, extra_args=["--from-now"])
+        line = self.next_line(timeout=5)
+        self.assertIsNotNone(line, "plain re-arm restarted the idle count and never ended")
+        self.assertTrue(line.startswith("END:"), f"expected END, got: {line!r}")
+        self.proc.wait(timeout=5)
+        self.assertEqual(self.proc.returncode, 0)
 
     def test_f_include_unanswered_pega_mensagem_pendente_no_primeiro_run(self):
         # This is the prototype bug this task fixes: with an empty state and

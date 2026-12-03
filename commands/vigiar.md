@@ -34,9 +34,9 @@ python "<script>" --db "<messages.db>" --chat "<jid>" [--chat "<jid-lid>"] --sta
 
 Arm it with Monitor, `timeout_ms: 1800000` (30 minutes — Monitor's own cap), description naming the contact and, when armed with `--chamado`, the ticket key too (e.g. `vigia <contact> --auto --chamado STEC-120`), so every re-arm and every reply later in the conversation can read the key back from it. **Do not** use an unbounded shell wrapper; `watch_chat.py` already runs its own loop and exits on its own via its `END:` line, so the command Monitor runs is exactly the one above.
 
-When the Monitor call reports its timeout expired with **no** `END:` event seen, the watch is still live inside the process that got killed at the 30-minute cap — re-arm immediately with the **same `--state` file** (never `--include-unanswered` on a re-arm; that flag only matters on a first run with no state yet, and the file already exists by now). Keep re-arming until either an `END:` line appears or the person says to stop.
+When the Monitor call reports its timeout expired with **no** `END:` event seen, the watch is still live inside the process that got killed at the 30-minute cap — re-arm immediately with the **same command**: same `--state` file and same `--idle` value, **without** `--idle-do-arme` (the first arm already saved its own time as the last activity, and repeating the flag would restart the count every 30 minutes, so the watch would never end) and never `--include-unanswered` (that flag only matters on a first run with no state yet, and the file already exists by now). Keep re-arming until either an `END:` line appears or the person says to stop.
 
-`--idle` counts from the moment you arm (or re-arm), not from the state file's last activity: to watch until a given time, pass the seconds from now to it, and check the clock (`date`) before telling Luís a deadline has passed.
+`--idle` counts from the last activity saved in the state file, so a watch nobody writes to still ends on its own. When Luís arms the watch with a deadline ("vigia até as 19h"), or a stopped watch is turned back on, add `--idle-do-arme` to that first arm: `--idle` then counts from it, so pass the seconds from now until the deadline, and check the clock (`date`) before telling Luís a deadline has passed.
 
 **Coming back from a compaction with a watch armed**, list the chat from the last message you handled before doing anything else. A `NEW MESSAGES` notification that fired while the conversation was being compacted does not reach the turn, and the contact is left waiting while the watch looks quiet. Do the same when a "pode ir" (or any answer you were waiting for) is pending and the conversation with Luís resumes: check the chat itself, don't rely on the notification alone.
 
@@ -122,7 +122,7 @@ One registration per reply sent. A round that only read, or that stopped and ask
 
 How these exceptions read in practice (notes, not new items):
 - **A "pode ir" / "pode compilar" from the contact releases only the environment Luís authorized.** If the contact answers about a different environment (Luís allowed TST_EXCLUSIVO, the "pode compilar" was about P12_TESTE), that new environment goes to Luís before anything runs there.
-- **"It's not a defect" about the client's data is a fact only with the data queried.** Without the query, say it as a hypothesis ("pode ser X; vou conferir o dado") — the "every commitment is real" check covers diagnoses too.
+- **"It's not a defect" about the client's data is a fact only with the data queried.** Without the query, say it as a hypothesis, without promising a check nobody scheduled ("pode ser X; não conferi o dado") — the "every commitment is real" check covers diagnoses too.
 - **The destructive-action item is about what the assistant executes.** Pointing the contact to a standard routine of the system, with a check before (e.g. "exclua o NKG pela rotina padrão, conferindo antes o X"), is content, not a destructive action. In `--auto`, a content decision with a clear recommended answer goes out with that answer; holding it to ask Luís is the stop he corrected twice (2026-10-30, 2026-11-27).
 
 ## 7. Stop conditions
