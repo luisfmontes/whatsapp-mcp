@@ -12,7 +12,7 @@ Design: docs/rainforest/design/2026-12-03-vigia-rearme.md
 ### 1. O ocioso conta a partir do arme [tipo: implementar]
 atende: D1
 prova: `python -m unittest scripts.test_watch_chat.TestBurstDetection.test_o_rearme_com_estado_antigo_nao_nasce_vencido`
-arquivos: `scripts/watch_chat.py`, `scripts/test_watch_chat.py`
+arquivos: `scripts/watch_chat.py`, `scripts/test_watch_chat.py`, `README.md` (emenda do executar: a frase do `--idle` na seção do vigiar)
 depende de: nenhuma
 busca:
 - repo | grep -n "last_activity" scripts/watch_chat.py | `load_state` (:140) devolve o salvo, e o `run` (:208, :261) mede o ocioso a partir dele
