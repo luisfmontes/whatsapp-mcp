@@ -1,0 +1,40 @@
+# Plano: vigia — ocioso conta do rearme, e o fio inteiro a cada evento
+
+Design: docs/rainforest/design/2026-12-03-vigia-rearme.md
+
+## O que não pode quebrar
+- Os 14 testes atuais de `scripts/test_watch_chat.py`. Entre eles, o `test_d` (o rearme com o mesmo estado não repete nem perde mensagem) e o `test_e` (o ocioso gera `END` e sai com 0).
+- O formato do arquivo de estado (`since`, `seen`, `last_activity`), para um estado gravado antes da mudança continuar sendo lido.
+- As seções 1 a 3, 4b, 5 e 7 do `commands/vigiar.md`, e a lista de exceções da seção 6, que continua sendo a lista inteira.
+
+## Tarefas
+
+### 1. O ocioso conta a partir do arme [tipo: código]
+atende: D1
+arquivos: `scripts/watch_chat.py`, `scripts/test_watch_chat.py`
+depende de: nenhuma
+- Em `run`, depois de carregar ou semear o estado, `last_activity` passa a ser o horário atual, com um comentário citando o D1. A docstring do módulo e o help do `--idle` passam a dizer que o ocioso conta a partir do arme.
+- O teste novo `test_o_rearme_com_estado_antigo_nao_nasce_vencido`:
+  1. arma a vigia, recebe uma mensagem e derruba o processo;
+  2. reescreve o `last_activity` do estado para uma hora atrás;
+  3. rearma com `idle=1.5` e insere uma mensagem 0,3 s depois;
+  4. espera `NEW MESSAGES (1)` com o texto dela, e não `END:`.
+
+mutacao:
+  arquivo: `scripts/watch_chat.py`
+  de: `    last_activity = time.time()  # D1: o ocioso conta do arme, não do last_activity salvo`
+  para: `    last_activity = last_activity`
+  bateria: `python -m unittest scripts/test_watch_chat.py`
+pronto quando: `python -m unittest scripts/test_watch_chat.py` imprime `Ran 15 tests` e `OK`, e sai 0. Com a mutação, o `test_o` falha porque recebe `END:` no lugar de `NEW MESSAGES`.
+
+### 2. O `vigiar.md` lê o fio inteiro, relê na volta da compactação e limita o "pode ir" [tipo: docs]
+atende: D2, D3, D4
+arquivos: `commands/vigiar.md`
+depende de: nenhuma
+- **Passo 4.1 (D2):** listar o chat desde a última mensagem tratada, incluindo as do Luís (`is_from_me`) e o "reply to" da resposta curta. O que o Luís já respondeu no fio está decidido, e resposta curta ambígua se desambigua pelo quote.
+- **Seção 3, depois do parágrafo de rearme (D3):** na volta de uma compactação com a vigia armada, ou com um "pode ir" pendente quando a conversa retoma, listar o chat antes de qualquer outra coisa.
+- **Seção 6 (D4):** os três limites, como notas da lista de parada. Nenhum item novo entra na lista de exceções.
+
+mutacao: n/a
+  motivo: só instrução em texto; nenhum código lê o vigiar.md
+pronto quando: `grep -c "is_from_me" commands/vigiar.md` ≥ 1, `grep -c "reply to" commands/vigiar.md` ≥ 1, `grep -c "compaction" commands/vigiar.md` ≥ 1, `grep -c "environment Luís authorized" commands/vigiar.md` ≥ 1, `grep -c "standard routine" commands/vigiar.md` ≥ 1, e `git diff origin/main -- commands/vigiar.md` sem linha removida da seção 5.
