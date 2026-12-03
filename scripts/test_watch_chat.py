@@ -7,6 +7,7 @@ runs in a couple of seconds.
 
 Run: python -m unittest scripts/test_watch_chat.py -v
 """
+import json
 import queue
 import sqlite3
 import subprocess
@@ -244,6 +245,30 @@ class TestBurstDetection(WatchChatTestCase):
         self.assertTrue(line.startswith("END:"), f"expected an END line, got: {line!r}")
         self.proc.wait(timeout=5)
         self.assertEqual(self.proc.returncode, 0)
+
+    def test_o_rearme_com_estado_antigo_nao_nasce_vencido(self):
+        # Design 2026-12-03-vigia-rearme, D1: a watch re-armed long after its
+        # last message used to measure --idle from the saved last_activity and
+        # exit with END on its first poll, before the next message arrived.
+        self.start_watch(extra_args=["--from-now"])
+        self.insert("primeira, antes do rearme")
+        first = self.next_line(timeout=5)
+        self.assertIn("NEW MESSAGES (1)", first)
+        self._stop_proc()
+
+        # The previous arm's last activity was an hour ago.
+        state = json.loads(Path(self.state_path).read_text(encoding="utf-8"))
+        state["last_activity"] = time.time() - 3600
+        Path(self.state_path).write_text(json.dumps(state), encoding="utf-8")
+
+        self.start_watch(idle=1.5, extra_args=["--from-now"])
+        time.sleep(0.3)
+        self.insert("pode ir")
+        line = self.next_line(timeout=5)
+        self.assertIsNotNone(line)
+        self.assertFalse(line.startswith("END:"), f"re-armed watch was born expired: {line!r}")
+        self.assertIn("NEW MESSAGES (1)", line)
+        self.assertIn("pode ir", line)
 
     def test_f_include_unanswered_pega_mensagem_pendente_no_primeiro_run(self):
         # This is the prototype bug this task fixes: with an empty state and

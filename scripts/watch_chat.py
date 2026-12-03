@@ -5,7 +5,8 @@ Zero token while it waits: this only writes to stdout once the other person
 sends something and then stops typing for --quiet seconds. It does not exit
 after printing a line -- the same person can send several bursts in one
 sitting -- and instead exits on its own after --idle seconds with nothing
-new at all. State (which message ids were already reported) lives in
+new at all, counted from when this run was armed (a re-arm restarts the
+count; it does not inherit the previous arm's last activity). State (which message ids were already reported) lives in
 --state, so re-arming the watch with the same file neither repeats a
 message nor loses one that arrived while nothing was watching.
 
@@ -181,7 +182,7 @@ def parse_args(argv=None):
     )
     p.add_argument(
         "--idle", type=float, default=DEFAULT_IDLE,
-        help="seconds with nothing new at all before the watch exits on its own",
+        help="seconds with nothing new at all before the watch exits on its own, counted from this arm",
     )
     p.add_argument(
         "--status-url",
@@ -209,6 +210,11 @@ def run(args, out=None):
     if since is None:
         since, seen, last_activity = seed_state(args)
         save_state(args.state, since, seen, last_activity)
+    # A re-arm with --idle N waits N seconds from now. The saved state is there
+    # so no message repeats or gets lost, not to carry the previous arm's
+    # deadline: a watch re-armed hours after its last message used to exit with
+    # END on its first poll (design 2026-12-03-vigia-rearme).
+    last_activity = time.time()  # D1: o ocioso conta do arme, não do last_activity salvo
 
     pending, last_new, failures = [], 0.0, 0
     # Assume healthy at start: the caller only arms the watch after checking
