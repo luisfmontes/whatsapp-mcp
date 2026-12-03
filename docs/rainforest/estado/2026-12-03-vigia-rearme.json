@@ -10,7 +10,8 @@
     "em": "2026-12-03"
   },
   "plano": {
-    "status": "pendente"
+    "status": "ok",
+    "em": "2026-12-03"
   },
   "executar": {
     "status": "pendente"

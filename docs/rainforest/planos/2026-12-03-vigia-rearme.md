@@ -9,10 +9,15 @@ Design: docs/rainforest/design/2026-12-03-vigia-rearme.md
 
 ## Tarefas
 
-### 1. O ocioso conta a partir do arme [tipo: código]
+### 1. O ocioso conta a partir do arme [tipo: implementar]
 atende: D1
+prova: `python -m unittest scripts.test_watch_chat.TestBurstDetection.test_o_rearme_com_estado_antigo_nao_nasce_vencido`
 arquivos: `scripts/watch_chat.py`, `scripts/test_watch_chat.py`
 depende de: nenhuma
+busca:
+- repo | grep -n "last_activity" scripts/watch_chat.py | `load_state` (:140) devolve o salvo, e o `run` (:208, :261) mede o ocioso a partir dele
+- catalogo | pulado: troca de uma atribuição no `run` que já existe
+desfecho: estender
 - Em `run`, depois de carregar ou semear o estado, `last_activity` passa a ser o horário atual, com um comentário citando o D1. A docstring do módulo e o help do `--idle` passam a dizer que o ocioso conta a partir do arme.
 - O teste novo `test_o_rearme_com_estado_antigo_nao_nasce_vencido`:
   1. arma a vigia, recebe uma mensagem e derruba o processo;
