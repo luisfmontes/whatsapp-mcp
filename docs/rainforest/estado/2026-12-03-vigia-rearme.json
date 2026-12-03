@@ -17,7 +17,7 @@
     "status": "ok",
     "catraca_mutacao": "2026-12-03",
     "comando": "python -m unittest scripts/test_watch_chat.py; mutacoes if False / if True em watch_chat.py; grep -c idle-do-arme commands/vigiar.md",
-    "saida": "Ran 16 tests ... OK (exit 0); if False: test_o FAILED (--idle-do-arme did not save the arm), exit 1; if True: test_p FAILED (plain re-arm restarted the idle count and never ended), exit 1; grep idle-do-arme = 2",
+    "saida": "Ran 16 tests ... OK (exit 0); if False: test_o FAILED, exit 1; if True: test_p FAILED, exit 1; grep idle-do-arme = 3 (volta 3: so texto do vigiar.md, design e plano)",
     "mutacao": [
       {
         "tarefa": 1,
