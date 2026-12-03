@@ -36,7 +36,7 @@ pronto quando: `python -m unittest scripts/test_watch_chat.py` imprime `Ran 16 t
 ### 2. O `vigiar.md` lê o fio inteiro, relê na volta da compactação e limita o "pode ir" [tipo: docs]
 atende: D2, D3, D4
 arquivos: `commands/vigiar.md`
-depende de: nenhuma
+depende de: 1 (as duas mexem no vigiar.md)
 - **Passo 4.1 (D2):** listar o chat desde a última mensagem tratada, incluindo as do Luís (`is_from_me`) e o "reply to" da resposta curta. O que o Luís já respondeu no fio está decidido, e resposta curta ambígua se desambigua pelo quote.
 - **Seção 3, depois do parágrafo de rearme (D3):** na volta de uma compactação com a vigia armada, ou com um "pode ir" pendente quando a conversa retoma, listar o chat antes de qualquer outra coisa.
 - **Seção 6 (D4):** os três limites, como notas da lista de parada. Nenhum item novo entra na lista de exceções.
