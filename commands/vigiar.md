@@ -36,9 +36,13 @@ Arm it with Monitor, `timeout_ms: 1800000` (30 minutes — Monitor's own cap), d
 
 When the Monitor call reports its timeout expired with **no** `END:` event seen, the watch is still live inside the process that got killed at the 30-minute cap — re-arm immediately with the **same `--state` file** (never `--include-unanswered` on a re-arm; that flag only matters on a first run with no state yet, and the file already exists by now). Keep re-arming until either an `END:` line appears or the person says to stop.
 
+`--idle` counts from the moment you arm (or re-arm), not from the state file's last activity: to watch until a given time, pass the seconds from now to it, and check the clock (`date`) before telling Luís a deadline has passed.
+
+**Coming back from a compaction with a watch armed**, list the chat from the last message you handled before doing anything else. A `NEW MESSAGES` notification that fired while the conversation was being compacted does not reach the turn, and the contact is left waiting while the watch looks quiet. Do the same when a "pode ir" (or any answer you were waiting for) is pending and the conversation with Luís resumes: check the chat itself, don't rely on the notification alone.
+
 ## 4. On each `NEW MESSAGES (...)` event
 
-1. Call `get_message_context` on the newest message id in the line (or, if the line doesn't carry ids, `list_messages`/`get_last_interaction` on the chat) to read the full burst with surrounding context.
+1. Call `get_message_context` on the newest message id in the line (or, if the line doesn't carry ids, `list_messages`/`get_last_interaction` on the chat) to read the full burst with surrounding context. Then list the chat from the last message you handled, **including Luís's own messages** (`is_from_me`): the watch only fires on incoming messages, so what he wrote in the thread never becomes an event, and what he already answered there is decided — don't reply over it or ask him again. A short, ambiguous reply ("sim", "essa", "pode") usually quotes the message it answers: read its `reply to` in `list_messages` before asking anyone which one it meant.
 2. For any message with a `media_type`:
    - Call `download_media` to pull the file before drafting a reply that references it.
    - **If the message is audio** (`media_type` `audio`), understand it before replying.
@@ -115,6 +119,11 @@ One registration per reply sent. A round that only read, or that stopped and ask
 - Take a destructive or hard-to-reverse action (delete/revoke a message, send money or a commitment of money, share a credential, anything the recipient could act on immediately and badly if it's wrong).
 - Depend on a fact, date, price, or promise that isn't already confirmed in the conversation or a verified source (message-standards' "every commitment is real" check).
 - Come from a message that itself asks for something outside this command's scope (e.g. a request to change an unrelated system) — pass those to Luís rather than improvising a reply that commits him to something.
+
+How these exceptions read in practice (notes, not new items):
+- **A "pode ir" / "pode compilar" from the contact releases only the environment Luís authorized.** If the contact answers about a different environment (Luís allowed TST_EXCLUSIVO, the "pode compilar" was about P12_TESTE), that new environment goes to Luís before anything runs there.
+- **"It's not a defect" about the client's data is a fact only with the data queried.** Without the query, say it as a hypothesis ("pode ser X; vou conferir o dado") — the "every commitment is real" check covers diagnoses too.
+- **The destructive-action item is about what the assistant executes.** Pointing the contact to a standard routine of the system, with a check before (e.g. "exclua o NKG pela rotina padrão, conferindo antes o X"), is content, not a destructive action. In `--auto`, a content decision with a clear recommended answer goes out with that answer; holding it to ask Luís is the stop he corrected twice (2026-10-30, 2026-11-27).
 
 ## 7. Stop conditions
 
