@@ -16,8 +16,8 @@
   "executar": {
     "status": "ok",
     "catraca_mutacao": "2026-12-03",
-    "comando": "python -m unittest scripts/test_watch_chat.py; test_o 25x; mutacoes if False / if True / save sem relogio em watch_chat.py",
-    "saida": "Ran 16 tests ... OK (exit 0); test_o 25/25; if False: test_o FAILED exit 1; if True: test_p FAILED exit 1; save sem relogio: test_o FAILED exit 1",
+    "comando": "python -m unittest scripts/test_watch_chat.py; mutacoes if False / if True / sem retry em watch_chat.py",
+    "saida": "Ran 17 tests ... OK (exit 0); if False: test_o FAILED; if True: test_p FAILED; sem retry: test_q FAILED 5/5 (PermissionError WinError 5)",
     "mutacao": [
       {
         "tarefa": 1,
