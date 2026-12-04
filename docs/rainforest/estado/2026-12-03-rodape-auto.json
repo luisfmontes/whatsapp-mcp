@@ -63,6 +63,9 @@
     "head": "f60e4d7cecfcd1743f73f11bc4b056a2506f7a86"
   },
   "fechar": {
-    "status": "pendente"
+    "status": "ok",
+    "acao": "merge",
+    "pr": 61,
+    "em": "2026-12-04"
   }
 }
