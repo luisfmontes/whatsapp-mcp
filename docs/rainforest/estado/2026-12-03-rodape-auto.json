@@ -1,0 +1,68 @@
+{
+  "slug": "2026-12-03-rodape-auto",
+  "titulo": "vigiar --auto: rodape segue a conta, com --com-aviso/--sem-aviso",
+  "criado_em": "2026-12-03",
+  "arqueologia": {
+    "status": "pendente"
+  },
+  "design": {
+    "status": "aprovado",
+    "em": "2026-12-03"
+  },
+  "plano": {
+    "status": "ok",
+    "em": "2026-12-03"
+  },
+  "executar": {
+    "status": "ok",
+    "catraca_mutacao": "2026-12-03",
+    "comando": "grep -c -- --sem-aviso/--com-aviso/rodape curto/rodape longo commands/vigiar.md; grep -c -- --sem-aviso README.md",
+    "saida": "3/3/1/1; README 1; nenhuma linha removida da lista de excecoes da secao 6",
+    "mutacao": [
+      {
+        "tarefa": 1,
+        "resultado": "n/a",
+        "motivo": "so instrucao em texto; nenhum codigo le o vigiar.md nem o README"
+      }
+    ],
+    "em": "2026-12-03"
+  },
+  "revisar": {
+    "status": "ok",
+    "snapshot": {
+      "head": "f60e4d7cecfcd1743f73f11bc4b056a2506f7a86",
+      "caminhos_sujos": []
+    },
+    "vereditos": [
+      {
+        "agente": "rainforest-mind:revisor",
+        "agente_id": "af300ecf516ebb7c6",
+        "veredito": "ok",
+        "em": "2026-12-03",
+        "transcrito": "~/.claude/projects/C--Projetos-rainforest-mind/af88b3da-9b7e-437a-b4cb-929fcbec4384/subagents/agent-af300ecf516ebb7c6.jsonl"
+      }
+    ],
+    "achados": 3,
+    "base": "c4a5883",
+    "head": "f60e4d7cecfcd1743f73f11bc4b056a2506f7a86",
+    "resumo": "ok. [media] fora do diff: a skill vigiar do rainforest-mind nao repassa --com-aviso/--sem-aviso (consertado em PR proprio no rainforest-mind). [baixa] descricao do Monitor sem a conta e caso das duas flags juntas: os dois caem no rodape longo, o lado seguro.",
+    "em": "2026-12-03"
+  },
+  "verificar": {
+    "status": "ok",
+    "comando": "grep -c -F -- --sem-aviso commands/vigiar.md",
+    "sensor_externo": "grep -c -F -- --sem-aviso commands/vigiar.md",
+    "saida": "sem-aviso 3, com-aviso 3, rodape curto 1, rodape longo 1, README sem-aviso 1; nenhuma linha removida da lista de excecoes",
+    "tarefas": [
+      {
+        "tarefa": 1,
+        "status": "ok"
+      }
+    ],
+    "em": "2026-12-04",
+    "head": "f60e4d7cecfcd1743f73f11bc4b056a2506f7a86"
+  },
+  "fechar": {
+    "status": "pendente"
+  }
+}

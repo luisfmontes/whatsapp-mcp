@@ -1,0 +1,27 @@
+Data: 2026-12-03
+Termos: rodapé, footer, sem revisão, --auto
+
+$ gh issue list --state all --search "rodapé" --limit 200 --json number,title,state
+[{"number":35,"state":"CLOSED","title":"vigiar: carregar message-standards antes de enviar, áudio pelo whisper local e histórico antes de interpretar"},{"number":52,"state":"CLOSED","title":"vigiar --auto: assistente para e pede ok fora das excecoes da secao 6"}]
+
+$ gh pr list --state all --search "rodapé" --limit 200 --json number,title,state
+[{"number":39,"state":"MERGED","title":"docs(vigiar): padrão de mensagens, áudio e histórico"}]
+
+$ gh issue list --state all --search "footer" --limit 200 --json number,title,state
+[]
+
+$ gh pr list --state all --search "footer" --limit 200 --json number,title,state
+[{"number":32,"state":"MERGED","title":"feat: /whatsapp:vigiar watches a chat without spending tokens while idle"}]
+
+$ gh issue list --state all --search "sem revisão" --limit 200 --json number,title,state
+[{"number":35,"state":"CLOSED","title":"vigiar: carregar message-standards antes de enviar, áudio pelo whisper local e histórico antes de interpretar"},{"number":23,"state":"CLOSED","title":"history sync nao aplica mensagem apagada ou editada (REVOKE/EDIT)"}]
+
+$ gh pr list --state all --search "sem revisão" --limit 200 --json number,title,state
+[{"number":59,"state":"MERGED","title":"vigia: --idle-do-arme, fio inteiro a cada evento e limites do pode ir"},{"number":53,"state":"MERGED","title":"vigiar --auto: envio direto ao contato vigiado fora das excecoes"},{"number":24,"state":"MERGED","title":"fix(bridge): mediaretry nao regrava midia apagada; revoke/edit pela chave normalizada"},{"number":36,"state":"MERGED","title":"sync: correcoes do upstream (405, reenvio indecifravel) e media_gone"},{"number":30,"state":"MERGED","title":"fix(bridge): history sync grava sender_jid, citacao e mencoes (#28)"},{"number":22,"state":"MERGED","title":"fix(bridge): mensagem apagada ou editada pelo remetente (#21)"},{"number":29,"state":"MERGED","title":"fix(bridge): history sync desembrulha mensagem comum (#25)"},{"number":27,"state":"MERGED","title":"feat: soft delete - mensagem apagada fica no banco e pode ser consultada"},{"number":26,"state":"MERGED","title":"fix(bridge): history sync aplica mensagem apagada ou editada (#23)"},{"number":20,"state":"MERGED","title":"docs(rainforest): evidencia de CI para o PR 14 do upstream"},{"number":11,"state":"MERGED","title":"feat: multiconta — um bridge por conta, sem que a instalação de hoje perceba"},{"number":2,"state":"MERGED","title":"fix(bridge): persistir envios de mídia em messages.db"},{"number":4,"state":"MERGED","title":"feat: gaps whatsmeow #10, #12 e #13 — info de usuário, convite e administração de grupo"},{"number":7,"state":"MERGED","title":"feat: /api/status e watchdog de reconexao (fatia b da colheita)"},{"number":12,"state":"MERGED","title":"fix: include_last_message=false derruba /api/chats e /api/chat com 500, e o MCP lê isso como lista vazia"},{"number":6,"state":"MERGED","title":"feat: enquete — criar, votar e apurar (gap whatsmeow #11, fecha a colheita)"}]
+
+$ gh issue list --state all --search "auto" --limit 200 --json number,title,state
+[{"number":56,"state":"OPEN","title":"download_media: 410 media_gone em documento recém-chegado (bridge saudável)"},{"number":52,"state":"CLOSED","title":"vigiar --auto: assistente para e pede ok fora das excecoes da secao 6"},{"number":35,"state":"CLOSED","title":"vigiar: carregar message-standards antes de enviar, áudio pelo whisper local e histórico antes de interpretar"},{"number":18,"state":"CLOSED","title":"Autoria de mensagem de grupo perdida: sender gravado como o JID do proprio grupo em 12 conversas"},{"number":41,"state":"CLOSED","title":"SQLITE_BUSY no whatsapp.db derruba a decriptação e perde mensagens recebidas"},{"number":45,"state":"CLOSED","title":"vigiar: timeout unico do /api/status vira falso 'BRIDGE: desconectada'"},{"number":28,"state":"CLOSED","title":"history sync nao grava sender_jid, citacao nem mencoes"},{"number":40,"state":"CLOSED","title":"Mensagem que não chega ao store não tem recuperação: requestHistorySync existe mas não tem endpoint nem ferramenta MCP"}]
+
+$ gh pr list --state all --search "auto" --limit 200 --json number,title,state
+[{"number":58,"state":"MERGED","title":"vigiar --auto --chamado: registra a hora da resposta enviada"},{"number":54,"state":"MERGED","title":"Estado: fechar ok do vigiar-auto-direto (PR #53 mergeado)"},{"number":53,"state":"MERGED","title":"vigiar --auto: envio direto ao contato vigiado fora das excecoes"},{"number":39,"state":"MERGED","title":"docs(vigiar): padrão de mensagens, áudio e histórico"},{"number":19,"state":"MERGED","title":"feat: responder citando mensagem e mencionar pessoas por nome"},{"number":30,"state":"MERGED","title":"fix(bridge): history sync grava sender_jid, citacao e mencoes (#28)"},{"number":32,"state":"MERGED","title":"feat: /whatsapp:vigiar watches a chat without spending tokens while idle"},{"number":7,"state":"MERGED","title":"feat: /api/status e watchdog de reconexao (fatia b da colheita)"}]
+

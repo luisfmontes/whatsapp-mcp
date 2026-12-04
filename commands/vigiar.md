@@ -2,7 +2,7 @@
 description: Watch a WhatsApp conversation without spending tokens while idle, and wake up when the person writes
 ---
 
-Watch `$ARGUMENTS` (a contact name, phone number, or `--auto` flag appended to either; with `--auto`, optionally `--chamado <ticket key>`, e.g. `--chamado STEC-120`, the ticket the automatic replies are billed to — see step 6). This command runs `scripts/watch_chat.py` as a background Monitor: it costs nothing while nobody writes, and produces one notification per burst of incoming messages.
+Watch `$ARGUMENTS` (a contact name, phone number, or `--auto` flag appended to either; with `--auto`, optionally `--chamado <ticket key>`, e.g. `--chamado STEC-120`, the ticket the automatic replies are billed to, and optionally `--com-aviso` or `--sem-aviso`, which picks the footer — see step 6). This command runs `scripts/watch_chat.py` as a background Monitor: it costs nothing while nobody writes, and produces one notification per burst of incoming messages.
 
 ## 1. Resolve the contact
 
@@ -32,7 +32,7 @@ python "<script>" --db "<messages.db>" --chat "<jid>" [--chat "<jid-lid>"] --sta
 
 `<status url>` is the `/api/status` of **the bridge of the account resolved in step 1**, never a fixed port: multi-account, `http://127.0.0.1:<accounts.json[alias].port>/api/status`; single account, the server's `WHATSAPP_API_BASE_URL` with `/status` appended (e.g. `http://localhost:3005/api` → `http://localhost:3005/api/status`). Without it the watch cannot tell a quiet chat from a dead bridge: `messages.db` stays readable when the bridge dies, and the wait just goes silent.
 
-Arm it with Monitor, `timeout_ms: 1800000` (30 minutes — Monitor's own cap), description naming the contact and, when armed with `--chamado`, the ticket key too (e.g. `vigia <contact> --auto --chamado STEC-120`), so every re-arm and every reply later in the conversation can read the key back from it. **Do not** use an unbounded shell wrapper; `watch_chat.py` already runs its own loop and exits on its own via its `END:` line, so the command Monitor runs is exactly the one above.
+Arm it with Monitor, `timeout_ms: 1800000` (30 minutes — Monitor's own cap), description naming the contact and, when armed with `--chamado`, the ticket key too, and `--com-aviso` or `--sem-aviso` when given (e.g. `vigia <contact> --auto --chamado STEC-120 --sem-aviso`), so every re-arm and every reply later in the conversation can read them back from it. **Do not** use an unbounded shell wrapper; `watch_chat.py` already runs its own loop and exits on its own via its `END:` line, so the command Monitor runs is exactly the one above.
 
 When the Monitor call reports its timeout expired with **no** `END:` event seen, the watch is still live inside the process that got killed at the 30-minute cap — re-arm immediately with the **same command**: same `--state` file and same `--idle` value, **without** `--idle-do-arme` (the first arm already saved its own time as the last activity, and repeating the flag would restart the count every 30 minutes, so the watch would never end) and never `--include-unanswered` (that flag only matters on a first run with no state yet, and the file already exists by now). Keep re-arming until either an `END:` line appears or the person says to stop.
 
@@ -97,13 +97,23 @@ Load the `message-standards` skill before drafting any reply. Skip the approval 
 
 Arming the watch with `--auto` **is** the explicit "send it directly" instruction that message-standards' rule 3 (confirm before sending) requires. While this watch is armed it overrides rule 3 and any session memory that says to show the draft first, for every WhatsApp text or file message to the contact being watched: the replies, a message Luís asked to send to that contact in the same request that armed the watch (e.g. "send him X and watch with auto-reply"), and any he asks for later while the watch is still armed. Those go out directly with the footer below, not as a draft waiting for his ok. A message to anyone else is outside this mode and follows rule 3, and a voice message keeps message-standards' rule 1b (text draft first), watch or not. Outside `--auto` (section 5), "send X" still authorizes only the artifact, never the text around it.
 
-The footer is **not** the standard skill footer; use exactly:
+The footer is **not** the standard skill footer (message-standards, rule 1a). It depends on the account resolved in step 1:
 
-```
-🤖 _Resposta automática do assistente do Luís Montes, sem revisão dele._
-```
+- **Any account other than `pessoal`**, and a single-account setup, use exactly:
 
-(This command's brief calls for a stronger disclaimer than the skill's default footer, since nobody reviewed this specific reply before it went out.)
+  ```
+  🤖 _Resposta automática do assistente do Luís Montes, sem revisão dele._
+  ```
+
+- **The `pessoal` account** (the alias in `~/.whatsapp-mcp/accounts.json`) uses exactly:
+
+  ```
+  🤖 _Resposta automática do assistente do Luís Montes._
+  ```
+
+`--com-aviso` forces the first footer and `--sem-aviso` the second, whatever the account: they are for when the account gets the case wrong (a client on the personal WhatsApp, a friend on the work one). With no flag and any doubt about the account, use the first footer. A missing warning hurts a client who runs an instruction, and an extra one hurts nobody.
+
+(A client who acts on the reply needs to know nobody reviewed it. On the personal account the warning reads as "he isn't looking", which Luís asked to drop on 2026-11-15; decided on 2026-12-03.)
 
 **Hours of the reply (`--chamado`).** An automatic reply is work done in Luís's name for that contact, and it is billed to the ticket given in `--chamado`. Right after a burst's reply is **sent** (text or file), register it with the command the session-start context provides for this (the time-tracking plugin's item `(e)`, `registrar_resposta_automatica.py`), with the path and `--sessao` exactly as that context gives them:
 
