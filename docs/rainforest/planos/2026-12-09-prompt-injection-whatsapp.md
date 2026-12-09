@@ -305,8 +305,10 @@ Provado por `python -m unittest scripts.test_install_protection -v`.
 
 ### 7. Instaladores e setup chamam a instalação da proteção [tipo: configurar]
 atende: D10
-arquivos: `install.ps1`, `install.sh`, `commands/setup.md`
+arquivos: `install.ps1`, `install.sh`, `commands/setup.md`, `scripts/personal-data-baseline.txt`
 depende de: 6
+
+Emenda de 2026-12-09: o guard de dado pessoal barrou o commit pelos JIDs sintéticos dos testes (`"55" + "0" * 11`), já integrados nas tarefas 2 e 4; eles entram no baseline como identificadores conhecidos.
 mutacao: n/a
   motivo: cola de chamada; o que é instalado é medido pela tarefa 6, e a pergunta é texto do instalador
 
