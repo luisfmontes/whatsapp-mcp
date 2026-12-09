@@ -22,17 +22,9 @@
     "em": "2026-12-09"
   },
   "executar": {
-    "status": "parcial",
+    "status": "ok",
     "catraca_mutacao": "2026-12-09",
-    "em_voo": [
-      {
-        "agente": "executor-t7b",
-        "tarefa": "7 instaladores (redespacho)",
-        "desde": "2026-12-09T11:21:06-03:00",
-        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
-      }
-    ],
-    "tarefas_ok": 6,
+    "tarefas_ok": 10,
     "tarefas": 10,
     "carimbos": [
       {
@@ -85,7 +77,61 @@
         "ts": "2026-12-09T14:21:06.748Z"
       }
     ],
-    "em": "2026-12-09"
+    "em": "2026-12-09",
+    "comando": "python -m unittest hooks/test_gate_respondedor.py scripts/test_install_protection.py scripts/test_watch_chat.py; pytest test_external_content.py test_send_file_guard.py test_reply_mentions.py",
+    "saida": "Ran 58 tests OK; 40 passed, 1 skipped (symlink sem privilegio no Windows)",
+    "mutacao": [
+      {
+        "tarefa": 1,
+        "resultado": "vermelho",
+        "fixture": "test_watch_chat.py, classe TestSemResumo, caso test_linha_sem_texto_do_contato"
+      },
+      {
+        "tarefa": 2,
+        "resultado": "vermelho",
+        "fixture": "test_external_content.py, caso test_tag_de_fechamento_no_texto_nao_escapa"
+      },
+      {
+        "tarefa": 3,
+        "resultado": "vermelho",
+        "fixture": "test_send_file_guard.py, caso test_credencial_em_dot_claude_e_recusada"
+      },
+      {
+        "tarefa": 4,
+        "resultado": "vermelho",
+        "fixture": "test_gate_respondedor.py, caso test_respondedor_enviando_a_terceiro_e_barrado"
+      },
+      {
+        "tarefa": 5,
+        "resultado": "n/a",
+        "motivo": "agente e texto de instrucao; a trava medida e o hook da tarefa 4 e a prova real da tarefa 10"
+      },
+      {
+        "tarefa": 6,
+        "resultado": "vermelho",
+        "fixture": "test_install_protection.py, caso test_agente_sai_com_comando_do_hook_preenchido"
+      },
+      {
+        "tarefa": 7,
+        "resultado": "n/a",
+        "motivo": "instaladores so perguntam e chamam o install_protection, cuja mutacao e a da tarefa 6; parse conferido com Parser::ParseFile e bash -n"
+      },
+      {
+        "tarefa": 8,
+        "resultado": "n/a",
+        "motivo": "tarefa so reescreve doc (vigiar, setup, README)"
+      },
+      {
+        "tarefa": 9,
+        "resultado": "n/a",
+        "motivo": "configuracao pessoal fora do repo, medida pelo gate-whatsapp e pela tarefa 10"
+      },
+      {
+        "tarefa": 10,
+        "resultado": "n/a",
+        "motivo": "prova com o harness real; a mutacao do hook e a da tarefa 4"
+      }
+    ]
   },
   "revisar": {
     "status": "pendente"
