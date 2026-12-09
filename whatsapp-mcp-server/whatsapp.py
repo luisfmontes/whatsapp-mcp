@@ -465,6 +465,24 @@ def _mentions_by_name(text: str, mentions: List[str], account: Optional[str] = N
     return text
 
 
+ABRE_EXTERNO = "<conteudo-externo>"
+FECHA_EXTERNO = "</conteudo-externo>"
+FECHA_RE = re.compile(r"<\s*/\s*conteudo-externo", re.IGNORECASE)
+FECHA_NEUTRO = "&lt;/conteudo-externo"
+
+
+def _delimitar_externo(texto):
+    """Cerca texto escrito por terceiro com <conteudo-externo>...</conteudo-externo>.
+
+    Qualquer fechamento que o texto traga (em qualquer caixa, com espaços) é
+    neutralizado, para que o texto inteiro fique dentro de um único par.
+    Vazio ou None sai como "" (sem par vazio).
+    """
+    if not texto:
+        return ""
+    return ABRE_EXTERNO + FECHA_RE.sub(FECHA_NEUTRO, texto) + FECHA_EXTERNO
+
+
 def _truncate_preview(text: str, limit: int = 80) -> str:
     """Truncate a quoted-message preview to `limit` chars, appending an
     ellipsis when it was actually cut. Empty/None input yields "".
@@ -521,14 +539,14 @@ def message_to_public_dict(message: Message, account: Optional[str] = None) -> D
         **({"sender_name_error": falha_do_nome} if falha_do_nome else {}),
         "chat_jid": message.chat_jid,
         "chat_name": _nome_visivel(message.chat_name),
-        "content": _scrub_mention_numbers(
+        "content": _delimitar_externo(_scrub_mention_numbers(
             _mentions_by_name(message.content, message.mentions, account)
-        ),
+        )),
         "is_from_me": message.is_from_me,
         "media_type": message.media_type,
         "quoted_message_id": message.quoted_message_id,
         "quoted_sender_name": _display_name(message.quoted_sender, account) if message.quoted_message_id else None,
-        "quoted_content": _scrub_mention_numbers(message.quoted_content),
+        "quoted_content": _delimitar_externo(_scrub_mention_numbers(message.quoted_content)),
         "mentions": [_display_name(j, account) for j in (message.mentions or [])],
     }
 
@@ -568,9 +586,9 @@ def format_message(message: Message, show_chat_info: bool = True, account: Optio
             sender_name, falha_do_nome = _display_name_ou_falha(message.sender, account)
         if falha_do_nome:
             sender_name = f"{sender_name} [name lookup failed: {falha_do_nome}]"
-        corpo = _scrub_mention_numbers(
+        corpo = _delimitar_externo(_scrub_mention_numbers(
             _mentions_by_name(message.content, message.mentions, account)
-        )
+        ))
         output += f"From: {sender_name}: {content_prefix}{corpo}\n"
     except Exception as e:
         # Surface the failure instead of silently dropping the rest of the
@@ -585,7 +603,7 @@ def format_message(message: Message, show_chat_info: bool = True, account: Optio
     # _display_name absorbs the failure and answers with a neutral marker.
     if message.quoted_message_id:
         quoted_name = _display_name(message.quoted_sender, account)
-        preview = _truncate_preview(_scrub_mention_numbers(message.quoted_content))
+        preview = _delimitar_externo(_truncate_preview(_scrub_mention_numbers(message.quoted_content)))
         output += f'    ↳ reply to {quoted_name} [{message.quoted_message_id}]: "{preview}"\n'
 
     if message.mentions:
