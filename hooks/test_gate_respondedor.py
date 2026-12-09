@@ -157,6 +157,19 @@ class GateTest(unittest.TestCase):
         self.livre(self.roda(WA + "send_file", {"recipient": JID, "media_path": self.foto,
                                                 "account": "pessoal"}))
 
+    def test_send_file_de_pasta_liberada_pela_variavel_e_barrado_ao_respondedor(self):
+        liberada = os.path.join(self.tmp.name, "liberada")
+        os.makedirs(liberada)
+        arq = os.path.join(liberada, "doc.pdf")
+        open(arq, "wb").close()
+        r = self.roda(WA + "send_file", {"recipient": JID, "media_path": arq, "account": "pessoal"},
+                      extra_env={"WHATSAPP_SEND_FILE_ALLOW": liberada})
+        self.barra(r, "send_file fora das pastas permitidas")
+        # a mesma variavel nao atrapalha o envio da pasta de midia
+        self.livre(self.roda(WA + "send_file", {"recipient": JID, "media_path": self.foto,
+                                                "account": "pessoal"},
+                             extra_env={"WHATSAPP_SEND_FILE_ALLOW": liberada}))
+
     def test_conta_nula_casa_sem_account(self):
         self.escreve_k1(self.entrada(conta=None))
         self.livre(self.roda(WA + "send_message", {"recipient": JID, "message": "x"}))

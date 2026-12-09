@@ -705,7 +705,7 @@ def list_messages(
                 # surface it in the response text instead of only a stdout print
                 # (this server runs over stdio, where stdout is the JSON-RPC channel,
                 # not a readable log).
-                context_failures.append(f"{msg.id} ({e})")
+                context_failures.append(f"{_id_exibivel(msg.id)} ({type(e).__name__})")
                 messages_with_context.append(msg)
 
         output = format_messages_list(messages_with_context, show_chat_info=True, account=account)

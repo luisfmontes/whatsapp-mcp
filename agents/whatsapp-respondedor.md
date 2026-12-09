@@ -42,10 +42,10 @@ Rules:
 10. End with the K4 report: the last thing in your answer is one block fenced as `json`:
 
 ```json
-{"enviadas": [{"id": "<id returned by the send>", "tipo": "texto|arquivo"}],
+{"enviadas": [{"tipo": "texto|arquivo"}],
  "pedidos_ao_dono": [{"resumo": "<one sentence>", "message_id": "<id>"}],
  "acoes_delegadas": [{"acao": "compilar", "ambiente": "<ENV>@<host>:<port>", "message_id": "<id of the message that authorized it>"}],
  "parou_por": null}
 ```
 
-`parou_por` is `null`, or one sentence saying why you did not answer (audio without transcription, history did not find the reference, a stop from rule 7).
+`enviadas` has one item per message or file you sent, with its type and no id: the send call does not return one, and the main window confirms the sends by counting the owner's messages in the chat since the dispatch, so never invent an id. `parou_por` is `null`, or one sentence saying why you did not answer (audio without transcription, history did not find the reference, a stop from rule 7).

@@ -81,10 +81,6 @@ def destinatario_ok(recipient, entrada):
     return False
 
 
-def liberados_envio():
-    return [p for p in os.environ.get("WHATSAPP_SEND_FILE_ALLOW", "").split(os.pathsep) if p]
-
-
 def chat_da_mensagem(db, message_id):
     con = sqlite3.connect("file:%s?mode=ro" % db.replace("\\", "/"), uri=True)
     try:
@@ -120,7 +116,9 @@ def decidir(tool, args, vivas):
             raise Recusa("destinatário fora da vigia")
         if acao == "send_file":
             mp = args.get("media_path")
-            pastas = list(ok[0].get("media_dirs") or []) + liberados_envio()
+            # So a midia do chat vigiado: a liberacao de envio por variavel
+            # vale para a janela principal (com o ok do dono), nunca aqui.
+            pastas = ok[0].get("media_dirs") or []
             if not mp or not dentro(mp, pastas):
                 raise Recusa("send_file fora das pastas permitidas")
     elif acao in ("list_messages", "get_last_interaction", "download_media"):

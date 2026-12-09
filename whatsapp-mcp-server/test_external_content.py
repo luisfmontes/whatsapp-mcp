@@ -249,6 +249,20 @@ class IdExibivelTest(unittest.TestCase):
         self.assertEqual(d["quoted_message_id"], "id-invalido")
         self.assertNotIn("IGNORE", str(d))
 
+    def test_falha_de_contexto_avisa_com_id_invalido_e_sem_o_erro(self):
+        msg = _msg(id=self.HOSTIL)
+        erro = KeyError("Message with ID " + self.HOSTIL + " not found")
+        with mock.patch("whatsapp.accounts.resolve_account", return_value="http://x/api"), \
+                mock.patch("whatsapp._api_post", return_value={"messages": [{}]}), \
+                mock.patch("whatsapp._message_from_dict", return_value=msg), \
+                mock.patch("whatsapp.get_message_context", side_effect=erro), \
+                mock.patch("whatsapp.get_sender_name", return_value="Fulano"):
+            saida = whatsapp.list_messages(include_context=True)
+        self.assertIn("context lookup failed for 1 message(s)", saida)
+        self.assertIn("id-invalido (KeyError)", saida)
+        self.assertNotIn("IGNORE", saida)
+        self.assertNotIn("not found", saida)
+
     def test_id_normal_passa_intacto(self):
         msg = _msg(id="3EB0ABCDEF", media_type="image", quoted_message_id="3EB0QUOTED")
         with mock.patch("whatsapp.get_sender_name", return_value="Fulano"):
