@@ -163,9 +163,9 @@
     "reaberturas": 5
   },
   "revisar": {
-    "status": "pendente",
+    "status": "ok",
     "snapshot": {
-      "head": "444438462885e44427e86798e7a5ebe910fa95be",
+      "head": "a62b809c84831a9fbe9568b6fe32d593b5fff0de",
       "caminhos_sujos": [
         "hooks/__pycache__/",
         "scripts/__pycache__/conferir_mensagem.cpython-311.pyc",
@@ -179,10 +179,10 @@
     "vereditos": [
       {
         "agente": "rainforest-mind:revisor",
-        "agente_id": "a6f2118bb400b6aa6",
+        "agente_id": "a656d57a05df40dbd",
         "veredito": "ok",
         "em": "2026-12-09",
-        "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a6f2118bb400b6aa6.jsonl"
+        "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a656d57a05df40dbd.jsonl"
       }
     ],
     "em": "2026-12-09",
@@ -247,6 +247,18 @@
             "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-ad08b2d242e7c69bc.jsonl"
           }
         ]
+      },
+      {
+        "volta": 6,
+        "vereditos": [
+          {
+            "agente": "rainforest-mind:revisor",
+            "agente_id": "a6f2118bb400b6aa6",
+            "veredito": "ok",
+            "em": "2026-12-09",
+            "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a6f2118bb400b6aa6.jsonl"
+          }
+        ]
       }
     ],
     "rodadas_extra": [
@@ -264,7 +276,7 @@
       }
     ],
     "base": "80ae046c6587515a9160700769360cb6207c65f6",
-    "head": "444438462885e44427e86798e7a5ebe910fa95be"
+    "head": "a62b809c84831a9fbe9568b6fe32d593b5fff0de"
   },
   "verificar": {
     "status": "pendente",
