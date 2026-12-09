@@ -210,6 +210,13 @@
           }
         ]
       }
+    ],
+    "liberado_em": "2026-12-09",
+    "rodadas_extra": [
+      {
+        "texto": "Luis (2026-12-09, recomendado): quarta volta com os consertos 1-3 da terceira revisao; D6 opcao A; delegacao do primeiro contato so no P12_DEV",
+        "em": "2026-12-09"
+      }
     ]
   },
   "verificar": {
