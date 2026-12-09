@@ -110,10 +110,12 @@ Preserve every other existing entry in `mcpServers` — only add/replace this on
 The installers ask about this at the end of the Python step, but a run without a terminal (or without `--yes` / `-Yes`) skips it. Check that `~/.claude/agents/whatsapp-respondedor.md` exists; if it does not, ask the user for permission (it writes into `~/.claude`) and run:
 
 ```
-<resolved INSTALL_DIR>/whatsapp-mcp-server/.venv/bin/python <resolved INSTALL_DIR>/scripts/install_protection.py --python <resolved INSTALL_DIR>/whatsapp-mcp-server/.venv/bin/python
+<resolved INSTALL_DIR>/whatsapp-mcp-server/.venv/bin/python <resolved INSTALL_DIR>/scripts/install_protection.py --python <resolved INSTALL_DIR>/whatsapp-mcp-server/.venv/bin/python --servidor <SERVER_NAME>
 ```
 
 On Windows the python is `<resolved INSTALL_DIR>\whatsapp-mcp-server\.venv\Scripts\python.exe`.
+
+`--servidor` is the key chosen for this install in `~/.claude.json` (`<resolved SERVER_NAME>`, e.g. `whatsapp-personal`): the agent lists only `mcp__<name>__*` tools, so without it an install whose key is not `whatsapp` ends up with a responder that has no usable tool.
 
 Without this step, `/whatsapp-mcp:vigiar --auto` refuses to arm: the responder agent and its hook are what keep an automatic reply from acting on instructions hidden in a chat message.
 

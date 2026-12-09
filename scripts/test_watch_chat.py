@@ -520,7 +520,7 @@ class TestSemResumo(WatchChatTestCase):
         # (pending[-1][1]), not its id; the ids go in the summary.
         self.assertEqual(
             lines[0],
-            f"NEW MESSAGES (2), last {hoje} 10:00:02: {id1}:texto | {id2}:audio-pendente",
+            f"NEW MESSAGES (2), first {hoje} 10:00:01, last {hoje} 10:00:02: {id1}:texto | {id2}:audio-pendente",
         )
         for line in lines:
             self.assertNotIn("ignore", line)
@@ -545,7 +545,7 @@ class TestSemResumo(WatchChatTestCase):
 
         self.assertEqual(
             lines[0],
-            f"NEW MESSAGES (1), last {hoje} 10:00:01: id-invalido:texto",
+            f"NEW MESSAGES (1), first {hoje} 10:00:01, last {hoje} 10:00:01: id-invalido:texto",
         )
         for line in lines:
             self.assertNotIn("IGNORE", line)
@@ -565,7 +565,7 @@ class TestSemResumo(WatchChatTestCase):
 
         self.assertEqual(
             lines[0],
-            f"NEW MESSAGES (1), last {hoje} 10:00:01: {id1}:outro",
+            f"NEW MESSAGES (1), first {hoje} 10:00:01, last {hoje} 10:00:01: {id1}:outro",
         )
         for line in lines:
             self.assertNotIn("mal", line)
@@ -576,6 +576,23 @@ class TestSemResumo(WatchChatTestCase):
         line = self.next_line(timeout=5)
         self.assertIsNotNone(line)
         self.assertIn(self.TEXTO_DO_CONTATO, line)
+
+    def test_first_e_last_do_lote_nos_dois_modos(self):
+        # `first` e o horario da PRIMEIRA mensagem do lote: e dele que a janela
+        # principal tira o `--de` das horas, sem ler o chat.
+        hoje = time.strftime("%Y-%m-%d")
+        for extra in ([], ["--sem-resumo"]):
+            with self.subTest(extra=extra):
+                self._stop_proc()
+                self.conn.execute("DELETE FROM messages")
+                self.conn.commit()
+                Path(self.state_path).unlink(missing_ok=True)
+                self.start_watch(extra_args=extra)
+                self.insert("a", ts=f"{hoje} 10:00:01")
+                self.insert("b", ts=f"{hoje} 10:05:09")
+                line = self.next_line(timeout=5)
+                self.assertIsNotNone(line)
+                self.assertIn(f"NEW MESSAGES (2), first {hoje} 10:00:01, last {hoje} 10:05:09:", line)
 
 
 if __name__ == "__main__":

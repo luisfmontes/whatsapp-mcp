@@ -15,7 +15,9 @@ import whatsapp
 M_CLAUDE = "send_file recusado: ~/.claude guarda credenciais e configuração"
 M_SSH = "send_file recusado: ~/.ssh guarda chaves"
 M_CONFIG = "send_file recusado: configuração do whatsapp-mcp"
-M_DB = "send_file recusado: banco de dados (.db) pode conter sessão e mensagens"
+M_AWS = "send_file recusado: ~/.aws guarda credenciais de nuvem"
+M_PESSOAL = "send_file recusado: credencial pessoal (~/.claude.json, ~/.git-credentials ou ~/.npmrc)"
+M_DB ="send_file recusado: banco de dados (.db) pode conter sessão e mensagens"
 M_ENV = "send_file recusado: arquivo .env guarda segredos"
 M_ALLOW = "send_file recusado: fora de WHATSAPP_SEND_FILE_ALLOW"
 
@@ -121,7 +123,44 @@ class SendFileGuardTest(unittest.TestCase):
         self.assertRecusado(self._arquivo("X.ENV"), M_ENV)
         self.assertRecusado(self._arquivo(".env"), M_ENV)
 
+    @unittest.skipUnless(os.name == "nt", "prefixo de dispositivo so existe no Windows")
+    def test_prefixo_de_dispositivo_barra_normal_e_recusado(self):
+        cred = self._arquivo(".claude", "c.json", base=self.casa)
+        self.post.reset_mock()
+        ok, msg = self._enviar("//?/" + cred.replace("\\", "/"))
+        self.assertFalse(ok)
+        self.assertIn("prefixo de dispositivo", msg)
+        self.post.assert_not_called()
+
+    @unittest.skipUnless(os.name == "nt", "prefixo de dispositivo so existe no Windows")
+    def test_prefixo_de_dispositivo_barra_invertida_na_config_e_recusado(self):
+        alvo = self._arquivo(".whatsapp-mcp", "accounts.json", base=self.casa)
+        self.post.reset_mock()
+        ok, msg = self._enviar("\\\\?\\" + alvo)
+        self.assertFalse(ok)
+        self.assertIn("prefixo de dispositivo", msg)
+        self.post.assert_not_called()
+
+    def test_incomparavel_nas_regras_de_recusa_recusa(self):
+        # Mesmo sem prefixo no SO: commonpath levantando ValueError nao vira "pode enviar".
+        cred = self._arquivo(".claude", "c.json", base=self.casa)
+        with mock.patch("whatsapp.os.path.commonpath", side_effect=ValueError("x")):
+            self.assertRecusado(cred, M_CLAUDE)
+
+    def test_aws_inteira_e_recusada(self):
+        self.assertRecusado(self._arquivo(".aws", "credentials", base=self.casa), M_AWS)
+        self.assertRecusado(self._arquivo(".aws", "sso", "cache", "t.json", base=self.casa), M_AWS)
+
+    def test_credenciais_pessoais_por_caminho_exato_sao_recusadas(self):
+        for nome in (".claude.json", ".git-credentials", ".npmrc"):
+            self.assertRecusado(self._arquivo(nome, base=self.casa), M_PESSOAL)
+
     # --- passa ---
+
+    def test_vizinhos_das_novas_recusas_passam(self):
+        self.assertPassa(self._arquivo("docs", "a.pdf", base=self.casa))
+        self.assertPassa(self._arquivo(".aws-notas", "a.txt", base=self.casa))
+        self.assertPassa(self._arquivo("projeto", ".npmrc", base=self.casa))
 
     def test_arquivo_comum_passa(self):
         self.assertPassa(self._arquivo("patch", "RFATA001.ptm"))

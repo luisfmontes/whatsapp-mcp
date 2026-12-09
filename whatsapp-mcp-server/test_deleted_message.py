@@ -146,7 +146,7 @@ class WhatsappGetDeletedMessageTest(unittest.TestCase):
         with mock.patch.object(whatsapp.accounts, "resolve_account", return_value=self.base_url):
             result, status = whatsapp.get_deleted_message("MSG-APAGADA", "grupo-teste@g.us")
         self.assertIsNotNone(result)
-        self.assertEqual(result["content"], "legenda original")
+        self.assertEqual(result["content"], "<conteudo-externo>legenda original</conteudo-externo>")
         self.assertEqual(result["media_type"], "image")
         self.assertEqual(status, "OK")
 

@@ -265,7 +265,8 @@ def _chat_from_dict(d: dict, account: Optional[str] = None) -> Chat:
         # tool mais usada do servidor: sem esta limpeza, basta a última
         # mensagem do chat ser uma menção para o número do mencionado sair
         # daqui. A D3 não distingue por qual tool o número escapa.
-        last_message=_scrub_mention_numbers(d.get("last_message")),
+        last_message=_delimitar_externo(_scrub_mention_numbers(d.get("last_message")))
+        if d.get("last_message") is not None else None,
         last_sender_name=_display_name(d.get("last_sender"), account) if d.get("last_sender") else None,
         last_is_from_me=d.get("last_is_from_me"),
     )
@@ -935,12 +936,19 @@ def send_message(
     except Exception as e:
         return False, f"Unexpected error: {str(e)}"
 
-def _dentro_de(alvo, base):
-    """True se `alvo` esta em `base` ou dentro dela. Ambos ja normalizados."""
+def _dentro_de(alvo, base, se_incomparavel=False):
+    """True se `alvo` esta em `base` ou dentro dela. Ambos ja normalizados.
+
+    `se_incomparavel` e o que sai quando o SO nao consegue comparar os dois
+    caminhos (prefixo de dispositivo, UNC, unidades diferentes: `commonpath`
+    levanta ValueError). Nas regras de RECUSA o chamador passa True (falha
+    fechada: o que nao se compara nao se envia); na lista de liberacao fica
+    False (o que nao se compara nao esta liberado).
+    """
     try:
         return os.path.commonpath([alvo, base]) == base
-    except ValueError:  # unidades diferentes no Windows
-        return False
+    except ValueError:
+        return se_incomparavel
 
 
 def _caminho_recusado(media_path) -> Optional[str]:
@@ -955,10 +963,29 @@ def _caminho_recusado(media_path) -> Optional[str]:
     alvo = norm(media_path)
     nome = os.path.basename(alvo)
 
-    if _dentro_de(alvo, norm(casa / ".claude")):
+    # Prefixo de dispositivo (barra invertida dupla + "?", "//?/", "//./") ou UNC:
+    # o `realpath` o mantem e o `commonpath` nao o compara com a unidade comum.
+    # Sem comparacao nao ha como afirmar que o alvo esta fora das pastas
+    # protegidas, entao recusa.
+    bruto = os.fspath(media_path).replace("/", "\\")
+    if alvo.startswith("\\\\") or bruto.startswith("\\\\"):
+        return "send_file recusado: caminho com prefixo de dispositivo ou UNC não pode ser comparado com as pastas protegidas"
+
+    def dentro(base):
+        return _dentro_de(alvo, norm(base), se_incomparavel=True)
+
+    if dentro(casa / ".claude"):
         return "send_file recusado: ~/.claude guarda credenciais e configuração"
-    if _dentro_de(alvo, norm(casa / ".ssh")):
+    if dentro(casa / ".ssh"):
         return "send_file recusado: ~/.ssh guarda chaves"
+    if dentro(casa / ".aws"):
+        return "send_file recusado: ~/.aws guarda credenciais de nuvem"
+    if alvo in (
+        norm(casa / ".claude.json"),
+        norm(casa / ".git-credentials"),
+        norm(casa / ".npmrc"),
+    ):
+        return "send_file recusado: credencial pessoal (~/.claude.json, ~/.git-credentials ou ~/.npmrc)"
     if (
         os.path.dirname(alvo) == norm(casa / ".whatsapp-mcp")
         and nome in ("accounts.json", "perfil.json", "vigias-auto.json")
@@ -1176,6 +1203,11 @@ def get_deleted_message(message_id: str, chat_jid: str, download: bool = False, 
 
         if response.status_code == 200:
             result = response.json()
+            # Texto escrito por terceiro (o que ele apagou ou o que havia antes
+            # da edicao): sai cercado, como em toda superficie de leitura (D3).
+            for campo in ("content", "previous_content"):
+                if result.get(campo) is not None:
+                    result[campo] = _delimitar_externo(result[campo])
             return result, "OK"
         elif response.status_code == 401:
             reason = (
@@ -1881,9 +1913,15 @@ def get_poll_results(chat_jid: str, poll_id: str, account: Optional[str] = None)
             return False, f"Error parsing response: {response.text}", None
         if not result.get("success", False):
             return False, result.get("message", "Unknown response"), None
+        # Pergunta e opcoes sao texto de quem criou a enquete (terceiro): cercadas (D3).
+        opcoes = [
+            {**o, "option": _delimitar_externo(o.get("option"))}
+            if isinstance(o, dict) and o.get("option") is not None else o
+            for o in (result.get("results") or [])
+        ]
         results = {
-            "question": result.get("question", ""),
-            "results": result.get("results", []),
+            "question": _delimitar_externo(result.get("question", "")),
+            "results": opcoes,
             "total_voters": result.get("total_voters", 0),
             "unresolved_votes": result.get("unresolved_votes", 0),
         }

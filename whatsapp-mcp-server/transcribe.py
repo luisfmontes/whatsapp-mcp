@@ -436,7 +436,10 @@ def main():
             if text:
                 write_content(msg_id, chat_jid, text)
                 done += 1
-                log(f"{prefix} ok ({len(text)} chars): {text[:60]}...")
+                # Nunca o texto: este log chega a quem lancou o comando (a janela
+                # principal, no vigiar --auto) como saida de Bash, e o que o contato
+                # falou e texto de terceiro sem cerca. So id e tamanho.
+                log(f"{prefix} ok ({len(text)} chars)")
             else:
                 write_content(msg_id, chat_jid, SENTINEL_EMPTY)
                 empty += 1

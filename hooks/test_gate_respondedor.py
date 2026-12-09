@@ -170,8 +170,14 @@ class GateTest(unittest.TestCase):
     def test_list_messages_do_chat_armado(self):
         self.livre(self.roda(WA + "list_messages", {"chat_jid": JID, "account": "pessoal"}))
 
-    def test_skill(self):
-        self.livre(self.roda("Skill", {"skill": "x"}))
+    def test_skill_message_standards_passa(self):
+        self.livre(self.roda("Skill", {"skill": "message-standards"}))
+
+    def test_skill_de_outro_nome_e_barrada(self):
+        self.barra(self.roda("Skill", {"skill": "x"}), "skill não permitida ao respondedor")
+        self.barra(self.roda("Skill", {}), "skill não permitida ao respondedor")
+        self.barra(self.roda("Skill", {"skill": "message-standards-evil"}),
+                   "skill não permitida ao respondedor")
 
     def test_sem_agent_type_passa(self):
         self.livre(self.roda("Bash", {"command": "echo oi"}, agent_type=None))

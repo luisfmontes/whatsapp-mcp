@@ -11,7 +11,8 @@ import sys
 from datetime import datetime, timezone
 
 RESPONDEDORES = {"whatsapp-respondedor", "whatsapp:whatsapp-respondedor"}
-WA_TOOL = re.compile(r"mcp__(?:whatsapp[^_]*|plugin_whatsapp_[^_]+)__(\w+)")
+SKILL_PERMITIDA = "message-standards"
+WA_TOOL =re.compile(r"mcp__(?:whatsapp[^_]*|plugin_whatsapp_[^_]+)__(\w+)")
 
 
 class Recusa(Exception):
@@ -95,6 +96,10 @@ def chat_da_mensagem(db, message_id):
 
 def decidir(tool, args, vivas):
     if tool == "Skill":
+        # A ferramenta Skill recebe `skill` (nome) e `args`. So o padrao de
+        # mensagens passa; qualquer outra skill carregaria instrucoes alheias.
+        if str(args.get("skill") or "").strip() != SKILL_PERMITIDA:
+            raise Recusa("skill não permitida ao respondedor")
         return
     if tool == "Read":
         fp = args.get("file_path")

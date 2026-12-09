@@ -318,7 +318,7 @@ def run(args, out=None):
             # reaches stdout -- otherwise a re-arm right after the print can
             # still find them "new" and report the same burst twice.
             save_state(args.state, since, seen, last_activity)
-            print(f"NEW MESSAGES ({len(pending)}), last {pending[-1][1]}: {summary}", file=out, flush=True)
+            print(f"NEW MESSAGES ({len(pending)}), first {pending[0][1]}, last {pending[-1][1]}: {summary}", file=out, flush=True)
             pending = []
         if not pending and time.time() - last_activity >= args.idle:
             save_state(args.state, since, seen, last_activity)
