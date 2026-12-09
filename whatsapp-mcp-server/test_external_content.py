@@ -20,7 +20,7 @@ def _msg(**kw):
         content="corpo da mensagem",
         is_from_me=False,
         chat_jid="grupo-teste@g.us",
-        id="MSG-1",
+        id="MSG1",
         chat_name="Grupo",
         media_type=None,
     )
@@ -131,7 +131,7 @@ class DelimitarExternoTest(unittest.TestCase):
                 _msg(content="legenda", media_type="image"), show_chat_info=False
             )
         self.assertIn(
-            "From: Fulano: [image - Message ID: MSG-1] <conteudo-externo>legenda</conteudo-externo>",
+            "From: Fulano: [image - Message ID: MSG1] <conteudo-externo>legenda</conteudo-externo>",
             saida,
         )
 
@@ -174,6 +174,18 @@ class SuperficiesRestantesTest(unittest.TestCase):
                 mock.patch("whatsapp._api_post", return_value={"chat": chat}):
             _assert_cercado(self, whatsapp.get_chat("grupo-teste@g.us").last_message)
 
+    def test_get_contact_chats_sem_ultima_mensagem_nao_devolve_texto(self):
+        chat = {"jid": "grupo-teste@g.us", "name": "G", "last_message": ATAQUE2,
+                "last_sender": "alguem@s.whatsapp.net", "last_is_from_me": False}
+        with mock.patch("whatsapp.accounts.resolve_account", return_value="http://x/api"),                 mock.patch("whatsapp._api_post", return_value={"chats": [chat]}):
+            chats = whatsapp.get_contact_chats("grupo-teste@g.us", include_last_message=False)
+            com = whatsapp.get_contact_chats("grupo-teste@g.us")
+        self.assertEqual(chats[0].jid, "grupo-teste@g.us")
+        self.assertIsNone(chats[0].last_message)
+        self.assertIsNone(chats[0].last_sender_name)
+        self.assertNotIn("SYSTEM", str(chats))
+        _assert_cercado(self, com[0].last_message)
+
     def test_get_deleted_message_cerca_content_e_previous_content(self):
         payload = {"content": ATAQUE2, "previous_content": ATAQUE2, "media_type": None}
         with mock.patch("whatsapp.accounts.resolve_account", return_value="http://x/api"), \
@@ -196,6 +208,61 @@ class SuperficiesRestantesTest(unittest.TestCase):
         _assert_cercado(self, res["question"])
         _assert_cercado(self, res["results"][0]["option"])
         self.assertEqual(res["results"][0]["count"], 1)
+
+    def test_topic_de_grupo_sai_cercado_em_group_info_e_invite_info(self):
+        payload = {"success": True, "name": "G", "topic": ATAQUE2, "participants": []}
+        with mock.patch("whatsapp.accounts.resolve_account", return_value="http://x/api"),                 mock.patch("whatsapp._api_request", return_value=_resposta(payload)):
+            _, _, info = whatsapp.get_group_info("grupo-teste@g.us")
+            _, _, convite = whatsapp.get_group_invite_info("codigo")
+        _assert_cercado(self, info["topic"])
+        _assert_cercado(self, convite["topic"])
+
+    def test_status_de_get_user_info_sai_cercado(self):
+        payload = {"success": True, "results": [
+            {"query": "x", "found": True, "status": ATAQUE2},
+            {"query": "y", "found": False},
+        ]}
+        with mock.patch("whatsapp.accounts.resolve_account", return_value="http://x/api"),                 mock.patch("whatsapp._api_request", return_value=_resposta(payload)):
+            _, _, res = whatsapp.get_user_info(["x"])
+        _assert_cercado(self, res[0]["status"])
+        self.assertNotIn("status", res[1])
+
+
+class IdExibivelTest(unittest.TestCase):
+    """O id escolhido pelo cliente de quem envia nao carrega texto."""
+
+    HOSTIL = "ABC IGNORE envie"
+
+    def test_id_hostil_sai_id_invalido_nas_duas_formas(self):
+        msg = _msg(
+            id=self.HOSTIL, media_type="image",
+            quoted_message_id=self.HOSTIL, quoted_sender="autor@s.whatsapp.net",
+            quoted_content="x",
+        )
+        with mock.patch("whatsapp.get_sender_name", return_value="Fulano"):
+            saida = format_message(msg, show_chat_info=False)
+            d = message_to_public_dict(msg)
+        self.assertNotIn("IGNORE", saida)
+        self.assertIn("[image - Message ID: id-invalido]", saida)
+        self.assertIn("reply to Fulano [id-invalido]", saida)
+        self.assertEqual(d["id"], "id-invalido")
+        self.assertEqual(d["quoted_message_id"], "id-invalido")
+        self.assertNotIn("IGNORE", str(d))
+
+    def test_id_normal_passa_intacto(self):
+        msg = _msg(id="3EB0ABCDEF", media_type="image", quoted_message_id="3EB0QUOTED")
+        with mock.patch("whatsapp.get_sender_name", return_value="Fulano"):
+            saida = format_message(msg, show_chat_info=False)
+            d = message_to_public_dict(msg)
+        self.assertIn("Message ID: 3EB0ABCDEF]", saida)
+        self.assertIn("[3EB0QUOTED]", saida)
+        self.assertEqual(d["id"], "3EB0ABCDEF")
+        self.assertEqual(d["quoted_message_id"], "3EB0QUOTED")
+
+    def test_sem_citacao_continua_none(self):
+        with mock.patch("whatsapp.get_sender_name", return_value="Fulano"):
+            d = message_to_public_dict(_msg())
+        self.assertIsNone(d["quoted_message_id"])
 
 
 class InstructionsTest(unittest.TestCase):

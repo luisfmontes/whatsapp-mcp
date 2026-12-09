@@ -110,18 +110,18 @@ Preserve every other existing entry in `mcpServers` — only add/replace this on
 The installers ask about this at the end of the Python step, but a run without a terminal (or without `--yes` / `-Yes`) skips it. Check that `~/.claude/agents/whatsapp-respondedor.md` exists; if it does not, ask the user for permission (it writes into `~/.claude`) and run:
 
 ```
-<resolved INSTALL_DIR>/whatsapp-mcp-server/.venv/bin/python <resolved INSTALL_DIR>/scripts/install_protection.py --python <resolved INSTALL_DIR>/whatsapp-mcp-server/.venv/bin/python --servidor <SERVER_NAME>
+<resolved INSTALL_DIR>/whatsapp-mcp-server/.venv/bin/python <resolved INSTALL_DIR>/scripts/install_protection.py --python <resolved INSTALL_DIR>/whatsapp-mcp-server/.venv/bin/python --servidor <SERVER_NAME> [--servidor <OTHER_SERVER_NAME> ...]
 ```
 
 On Windows the python is `<resolved INSTALL_DIR>\whatsapp-mcp-server\.venv\Scripts\python.exe`.
 
-`--servidor` is the key chosen for this install in `~/.claude.json` (`<resolved SERVER_NAME>`, e.g. `whatsapp-personal`): the agent lists only `mcp__<name>__*` tools, so without it an install whose key is not `whatsapp` ends up with a responder that has no usable tool.
+`--servidor` is the key chosen for this install in `~/.claude.json` (`<resolved SERVER_NAME>`, e.g. `whatsapp-personal`): the agent lists only `mcp__<name>__*` tools, so without it an install whose key is not `whatsapp` ends up with a responder that has no usable tool. **Pass one `--servidor` for each WhatsApp server registered** (e.g. `whatsapp` and `whatsapp-trabalho`): the agent file is rewritten on every run, and a single `--servidor` leaves the responder without the tools of the other servers.
 
-Without this step, `/whatsapp-mcp:vigiar --auto` refuses to arm: the responder agent and its hook are what keep an automatic reply from acting on instructions hidden in a chat message.
+Without this step, `/whatsapp:vigiar --auto` refuses to arm: the responder agent and its hook are what keep an automatic reply from acting on instructions hidden in a chat message.
 
 ## 4c. Owner profile
 
-`/whatsapp-mcp:vigiar --auto` signs its replies with footers read from `~/.whatsapp-mcp/perfil.json`. If that file already exists, leave it alone and move on. Otherwise:
+`/whatsapp:vigiar --auto` signs its replies with footers read from `~/.whatsapp-mcp/perfil.json`. If that file already exists, leave it alone and move on. Otherwise:
 
 1. Ask the user for the owner's name with AskUserQuestion (the name the assistant answers on behalf of).
 2. Propose the two footers with the name filled in (adjust the "de/do/da" wording to the name):

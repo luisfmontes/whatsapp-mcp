@@ -37,7 +37,7 @@ def _msg(**overrides):
 class FormatMessageCitacaoTest(unittest.TestCase):
     def test_format_message_mostra_citacao_por_nome(self):
         msg = _msg(
-            quoted_message_id="MSG-CITADA-TESTE",
+            quoted_message_id="MSGCITADATESTE",
             quoted_sender="autor-citado@s.whatsapp.net",
             quoted_content="Esse eh o texto original citado para o teste",
         )
@@ -49,7 +49,7 @@ class FormatMessageCitacaoTest(unittest.TestCase):
             output = format_message(msg, show_chat_info=False)
 
         self.assertIn(
-            '↳ reply to Beltrano [MSG-CITADA-TESTE]: "<conteudo-externo>Esse eh o texto original citado para o teste</conteudo-externo>"',
+            '↳ reply to Beltrano [MSGCITADATESTE]: "<conteudo-externo>Esse eh o texto original citado para o teste</conteudo-externo>"',
             output,
         )
         self.assertIsNone(
@@ -107,7 +107,7 @@ class FormatMessageCitacaoTest(unittest.TestCase):
 
     def test_get_sender_name_excecao_nao_impede_a_formatacao(self):
         msg = _msg(
-            quoted_message_id="MSG-X",
+            quoted_message_id="MSGX",
             quoted_sender="autor-citado@s.whatsapp.net",
             quoted_content="texto",
         )
@@ -129,7 +129,7 @@ class FormatMessageCitacaoTest(unittest.TestCase):
         # marker, never the JID — D3 forbids a number reaching this output, and
         # an unresolved name is a gap in the contact list, not a licence to
         # print the identifier behind it.
-        self.assertIn('↳ reply to (contato sem nome) [MSG-X]: "<conteudo-externo>texto</conteudo-externo>"', output)
+        self.assertIn('↳ reply to (contato sem nome) [MSGX]: "<conteudo-externo>texto</conteudo-externo>"', output)
         self.assertNotIn("autor-citado@s.whatsapp.net", output.split("\n", 1)[1])
 
 

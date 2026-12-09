@@ -1,1 +1,1 @@
-{"hooks":{"PreToolUse":[{"matcher":"mcp__.*|Read|Bash|PowerShell|Write|Edit|NotebookEdit|WebFetch|WebSearch|Agent|Glob|Grep","hooks":[{"type":"command","command":"uv run --no-project python \"${CLAUDE_PLUGIN_ROOT}/hooks/gate_respondedor.py\"","timeout":10}]}]}}
+{"hooks":{"PreToolUse":[{"matcher":"mcp__.*|Read|Skill|Bash|PowerShell|Write|Edit|NotebookEdit|WebFetch|WebSearch|Agent|Glob|Grep","hooks":[{"type":"command","command":"uv run --no-project python \"${CLAUDE_PLUGIN_ROOT}/hooks/gate_respondedor.py\"","timeout":10}]}]}}

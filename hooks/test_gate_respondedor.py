@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -187,6 +188,31 @@ class GateTest(unittest.TestCase):
 
     def test_nao_json_sem_sempre_passa(self):
         self.livre(self.roda("x", stdin="isto nao e json"))
+
+
+class HooksJsonDoPluginTest(unittest.TestCase):
+    """O hooks.json e o que arma o gate no plugin: se o matcher deixa uma
+    ferramenta de fora, o respondedor a usa sem hook."""
+
+    @classmethod
+    def setUpClass(cls):
+        caminho = os.path.join(os.path.dirname(SCRIPT), "hooks.json")
+        with open(caminho, encoding="utf-8") as f:
+            entrada = json.load(f)["hooks"]["PreToolUse"][0]
+        cls.matcher = re.compile(entrada["matcher"])
+        cls.comando = entrada["hooks"][0]["command"]
+
+    def test_matcher_ancorado_casa_as_ferramentas_do_respondedor(self):
+        for nome in ("Skill", "Read", "Bash", "mcp__whatsapp__send_message",
+                     "mcp__plugin_whatsapp_whatsapp__list_chats"):
+            with self.subTest(nome=nome):
+                self.assertIsNotNone(self.matcher.fullmatch(nome), nome)
+
+    def test_matcher_nao_casa_nome_inventado(self):
+        self.assertIsNone(self.matcher.fullmatch("SkillExtra"))
+
+    def test_comando_roda_o_gate(self):
+        self.assertIn("gate_respondedor.py", self.comando)
 
 
 if __name__ == "__main__":

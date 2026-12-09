@@ -4,8 +4,11 @@ Copies hooks/gate_respondedor.py to <claude-dir>/hooks/whatsapp_gate_respondedor
 and renders agents/whatsapp-respondedor.md into <claude-dir>/agents/, filling
 {{SERVIDOR}} and {{HOOK_CMD}}. Asks nothing and touches no settings file.
 
+--servidor repeats: one per MCP server registered for WhatsApp (e.g. "whatsapp"
+and "whatsapp-trabalho"); the agent's tools line lists the tools of each.
+
 Usage: python scripts/install_protection.py [--claude-dir DIR] [--python EXE]
-                                            [--servidor NAME]
+                                            [--servidor NAME [--servidor NAME ...]]
 """
 import argparse
 import re
@@ -22,8 +25,29 @@ def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--claude-dir", default=str(Path.home() / ".claude"))
     p.add_argument("--python", default=sys.executable)
-    p.add_argument("--servidor", default="whatsapp")
-    return p.parse_args(argv)
+    p.add_argument("--servidor", action="append", default=None,
+                   help="MCP server name; repeat for each registered server (default: whatsapp)")
+    args = p.parse_args(argv)
+    if not args.servidor:
+        args.servidor = ["whatsapp"]
+    return args
+
+
+def _expandir_servidores(texto, servidores):
+    """Na linha `tools:` cada ferramenta que traz {{SERVIDOR}} vira uma por servidor."""
+    saida = []
+    for linha in texto.split(chr(10)):
+        if linha.startswith("tools:") and "{{SERVIDOR}}" in linha:
+            itens = [i.strip() for i in linha[len("tools:"):].split(",")]
+            novos = []
+            for item in itens:
+                if "{{SERVIDOR}}" in item:
+                    novos += [item.replace("{{SERVIDOR}}", s) for s in servidores]
+                else:
+                    novos.append(item)
+            linha = "tools: " + ", ".join(novos)
+        saida.append(linha)
+    return chr(10).join(saida)
 
 
 def main(argv=None):
@@ -38,14 +62,17 @@ def main(argv=None):
         print("erro: caminho com aspa simples nao e suportado "
               "(--python ou --claude-dir)", file=sys.stderr)
         return 2
-    if not re.fullmatch(r"[A-Za-z0-9_-]+", args.servidor):
-        print("erro: --servidor so aceita letras, digitos, '_' e '-'",
-              file=sys.stderr)
-        return 2
+    for servidor in args.servidor:
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", servidor):
+            print("erro: --servidor so aceita letras, digitos, '_' e '-'",
+                  file=sys.stderr)
+            return 2
+    servidores = list(dict.fromkeys(args.servidor))
 
     comando = f'"{python}" "{hook_path}" --sempre-respondedor'
     texto = AGENT_SRC.read_text(encoding="utf-8")
-    texto = texto.replace("{{SERVIDOR}}", args.servidor)
+    texto = _expandir_servidores(texto, servidores)
+    texto = texto.replace("{{SERVIDOR}}", servidores[0])
     texto = texto.replace("{{HOOK_CMD}}", comando)
     novo = texto.encode("utf-8")
 

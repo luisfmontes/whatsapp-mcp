@@ -92,6 +92,28 @@ class TestInstalacao(Base):
         self.assertNotIn("mcp__whatsapp__send_message", tools)
         self.assertNotIn("{{", self.texto())
 
+    def test_dois_servidores_listam_as_ferramentas_de_cada_um(self):
+        r = self.run_install("--servidor", "whatsapp", "--servidor", "whatsapp-trabalho")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        tools = linha(self.texto(), "tools:")
+        self.assertIn("mcp__whatsapp__send_message", tools)
+        self.assertIn("mcp__whatsapp-trabalho__send_message", tools)
+        self.assertIn("mcp__whatsapp-trabalho__get_message_context", tools)
+        self.assertIn("mcp__plugin_whatsapp_whatsapp__send_message", tools)
+        self.assertNotIn("{{", self.texto())
+        itens = [i.strip() for i in tools.split("tools:", 1)[1].split(",")]
+        self.assertEqual(len(itens), len(set(itens)))
+
+    def test_servidor_repetido_nao_duplica_ferramenta(self):
+        self.run_install("--servidor", "whatsapp", "--servidor", "whatsapp")
+        tools = linha(self.texto(), "tools:")
+        self.assertEqual(tools.count("mcp__whatsapp__send_message"), 1)
+
+    def test_servidor_invalido_entre_dois_sai_2_sem_gravar(self):
+        r = self.run_install("--servidor", "whatsapp", "--servidor", "ruim nome")
+        self.assertEqual(r.returncode, 2)
+        self.assertEqual(self.inventario(), [])
+
     def test_python_padrao_e_o_interpretador_atual(self):
         r = self.run_install(python=None)
         self.assertEqual(r.returncode, 0, r.stderr)

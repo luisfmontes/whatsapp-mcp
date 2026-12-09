@@ -419,10 +419,12 @@ def main():
                 if media_gone and _is_expired(ts):
                     write_content(msg_id, chat_jid, SENTINEL_UNAVAILABLE)
                     unavailable += 1
-                    log(f"{prefix} unavailable (expired CDN): {dl_err}")
+                    # Nunca o texto de erro: ele pode trazer coisa vinda do remetente (nome
+                    # de arquivo, corpo de resposta) e este log chega a janela principal.
+                    log(f"{prefix} unavailable (expired CDN)")
                 else:
                     failed += 1
-                    log(f"{prefix} download failed but recent — will retry next sweep: {dl_err}")
+                    log(f"{prefix} download failed but recent — will retry next sweep")
                 continue
 
             actual = sha256_file(path)
@@ -451,15 +453,15 @@ def main():
             log("Aborting run — fix the configuration and re-run.")
             break
         except subprocess.CalledProcessError as e:
-            # ffmpeg / whisper-cli failed — surface stderr, not just the exit code.
+            # ffmpeg / whisper-cli failed. So o executavel e o codigo de saida: o
+            # stderr do ffmpeg copia os metadados do audio (titulo, comentario),
+            # que vem do remetente, e este log chega a janela principal no --auto.
             failed += 1
-            stderr = (e.stderr or b"")
-            if isinstance(stderr, bytes):
-                stderr = stderr.decode("utf-8", "ignore")
-            log(f"{prefix} ERROR ({e.cmd[0]} exit {e.returncode}): {stderr[-300:].strip()}")
+            cmd = e.cmd[0] if isinstance(e.cmd, (list, tuple)) and e.cmd else e.cmd
+            log(f"{prefix} ERROR ({cmd} exit {e.returncode})")
         except Exception as e:
             failed += 1
-            log(f"{prefix} ERROR: {e!r}")
+            log(f"{prefix} ERROR: {type(e).__name__}")
 
     log(f"DONE. transcribed={done} empty={empty} unavailable={unavailable} "
         f"sha_mismatch={mismatch} errors={failed} total={total}")

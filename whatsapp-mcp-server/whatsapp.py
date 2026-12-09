@@ -485,6 +485,21 @@ def _delimitar_externo(texto):
     return ABRE_EXTERNO + _MENOR_RE.sub("&lt;", texto) + FECHA_EXTERNO
 
 
+_ID_EXIBIVEL_RE = re.compile(r"[A-Za-z0-9]{1,64}")
+
+
+def _id_exibivel(id_):
+    """O id da mensagem (e o da citada) é escolhido pelo cliente de quem envia
+    e pode carregar texto. Só sai o que é alfanumérico e curto; o resto vira
+    "id-invalido". Id ausente (None ou vazio) continua ausente.
+    """
+    if id_ is None or id_ == "":
+        return id_
+    if isinstance(id_, str) and _ID_EXIBIVEL_RE.fullmatch(id_):
+        return id_
+    return "id-invalido"
+
+
 def _truncate_preview(text: str, limit: int = 80) -> str:
     """Truncate a quoted-message preview to `limit` chars, appending an
     ellipsis when it was actually cut. Empty/None input yields "".
@@ -535,7 +550,7 @@ def message_to_public_dict(message: Message, account: Optional[str] = None) -> D
         sender_name, falha_do_nome = _display_name_ou_falha(message.sender, account)
 
     return {
-        "id": message.id,
+        "id": _id_exibivel(message.id),
         "timestamp": message.timestamp.isoformat() if message.timestamp else None,
         "sender_name": sender_name,
         **({"sender_name_error": falha_do_nome} if falha_do_nome else {}),
@@ -546,7 +561,7 @@ def message_to_public_dict(message: Message, account: Optional[str] = None) -> D
         )),
         "is_from_me": message.is_from_me,
         "media_type": message.media_type,
-        "quoted_message_id": message.quoted_message_id,
+        "quoted_message_id": _id_exibivel(message.quoted_message_id),
         "quoted_sender_name": _display_name(message.quoted_sender, account) if message.quoted_message_id else None,
         "quoted_content": _delimitar_externo(_scrub_mention_numbers(message.quoted_content)),
         "mentions": [_display_name(j, account) for j in (message.mentions or [])],
@@ -571,7 +586,7 @@ def format_message(message: Message, show_chat_info: bool = True, account: Optio
         # dígitos (verificação do critério 7, 2026-09-12). O `Message ID` fica:
         # é opaco, e é o que `download_media` precisa junto do `chat_jid` que
         # quem chama já tem — foi ele que pediu a listagem deste chat.
-        content_prefix = f"[{message.media_type} - Message ID: {message.id}] "
+        content_prefix = f"[{message.media_type} - Message ID: {_id_exibivel(message.id)}] "
 
     try:
         # `get_sender_name` devolve o PROPRIO identificador quando nao acha
@@ -606,7 +621,7 @@ def format_message(message: Message, show_chat_info: bool = True, account: Optio
     if message.quoted_message_id:
         quoted_name = _display_name(message.quoted_sender, account)
         preview = _delimitar_externo(_truncate_preview(_scrub_mention_numbers(message.quoted_content)))
-        output += f'    ↳ reply to {quoted_name} [{message.quoted_message_id}]: "{preview}"\n'
+        output += f'    ↳ reply to {quoted_name} [{_id_exibivel(message.quoted_message_id)}]: "{preview}"\n'
 
     if message.mentions:
         names = [_display_name(jid, account) for jid in message.mentions]
@@ -805,13 +820,16 @@ def search_contacts(query: str, account: Optional[str] = None) -> List[Contact]:
     ]
 
 
-def get_contact_chats(jid: str, limit: int = 20, page: int = 0, account: Optional[str] = None) -> List[Chat]:
+def get_contact_chats(jid: str, limit: int = 20, page: int = 0, account: Optional[str] = None,
+                      include_last_message: bool = True) -> List[Chat]:
     """Get all chats involving the contact.
 
     Args:
         jid: The contact's JID to search for
         limit: Maximum number of chats to return (default 20)
         page: Page number for pagination (default 0)
+        include_last_message: False drops each chat's last message, so a caller
+            that only needs the chat addresses never receives third-party text
     """
     # D12: If account is explicitly provided, verify its bridge is online
     if account is not None:
@@ -827,7 +845,13 @@ def get_contact_chats(jid: str, limit: int = 20, page: int = 0, account: Optiona
     if result is None:
         return []
 
-    return [_chat_from_dict(c, account) for c in result.get("chats", [])]
+    chats = [_chat_from_dict(c, account) for c in result.get("chats", [])]
+    if not include_last_message:
+        for c in chats:
+            c.last_message = None
+            c.last_sender_name = None
+            c.last_is_from_me = None
+    return chats
 
 
 def get_last_interaction(jid: str, account: Optional[str] = None) -> str:
@@ -1352,7 +1376,7 @@ def get_group_info(jid: str, account: Optional[str] = None) -> Tuple[bool, str, 
         info = {
             "name": result.get("name", ""),
             "participants": result.get("participants", []),
-            "topic": result.get("topic", ""),
+            "topic": _delimitar_externo(result.get("topic", "")),
             "is_locked": bool(result.get("is_locked", False)),
             "is_announce": bool(result.get("is_announce", False)),
         }
@@ -1654,7 +1678,7 @@ def get_group_invite_info(link: str, account: Optional[str] = None) -> Tuple[boo
         info = {
             "jid": result.get("jid", ""),
             "name": result.get("name", ""),
-            "topic": result.get("topic", ""),
+            "topic": _delimitar_externo(result.get("topic", "")),
             "participants": result.get("participants", []),
         }
         return True, result.get("message", "Unknown response"), info
@@ -1769,10 +1793,17 @@ def get_user_info(jids: List[str], account: Optional[str] = None) -> Tuple[bool,
             result = response.json()
         except json.JSONDecodeError:
             return False, f"Error parsing response: {response.text}", []
+        # `status` é o recado ("about") que a própria pessoa escreve: texto de
+        # terceiro, então sai cercado como todo o resto.
+        resultados = [
+            {**r, "status": _delimitar_externo(r["status"])}
+            if isinstance(r, dict) and isinstance(r.get("status"), str) else r
+            for r in result.get("results", [])
+        ]
         return (
             bool(result.get("success", False)),
             result.get("message", "Unknown response"),
-            result.get("results", []),
+            resultados,
         )
     except requests.RequestException as e:
         return False, f"Request error: {str(e)}", []
