@@ -971,9 +971,15 @@ def _dentro_de(alvo, base, se_incomparavel=False):
 
     Unidades diferentes (D: contra C:) nao sao incomparaveis: o `realpath` ja
     resolveu link e junction, entao o alvo esta fora da base. Sem isso, todo
-    arquivo fora da unidade da casa caia na recusa.
+    arquivo fora da unidade da casa caia na recusa. Unidade UNC (casa num
+    compartilhamento, ou `\\\\localhost\\c$`) pode ser outro nome da mesma
+    unidade local: ai vale `se_incomparavel`.
     """
-    if os.path.splitdrive(alvo)[0] != os.path.splitdrive(base)[0]:
+    unidade_alvo = os.path.splitdrive(alvo)[0]
+    unidade_base = os.path.splitdrive(base)[0]
+    if unidade_alvo != unidade_base:
+        if unidade_alvo.startswith("\\\\") or unidade_base.startswith("\\\\"):
+            return se_incomparavel
         return False
     try:
         return os.path.commonpath([alvo, base]) == base

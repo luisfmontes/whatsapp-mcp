@@ -238,6 +238,19 @@ class DentroDeOutraUnidadeTest(unittest.TestCase):
                 whatsapp._dentro_de(r"c:\users\x\.claude\a.json", r"c:\users\x\.claude", se_incomparavel=True)
             )
 
+    def test_casa_em_unc_continua_falhando_fechado(self):
+        import ntpath
+
+        with mock.patch.object(whatsapp.os, "path", ntpath):
+            # \\localhost\c$ pode ser a mesma unidade C:; na recusa, nao se compara = recusa.
+            self.assertTrue(
+                whatsapp._dentro_de(r"c:\users\x\.claude\a.json", r"\\localhost\c$\users\x\.claude", se_incomparavel=True)
+            )
+            # Na lista de liberacao, o mesmo caso nao libera.
+            self.assertFalse(
+                whatsapp._dentro_de(r"c:\liberado\a.pdf", r"\\srv\share\liberado")
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
