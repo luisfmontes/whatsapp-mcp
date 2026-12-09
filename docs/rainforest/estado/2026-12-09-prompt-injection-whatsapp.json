@@ -22,9 +22,9 @@
     "em": "2026-12-09"
   },
   "executar": {
-    "status": "parcial",
+    "status": "ok",
     "catraca_mutacao": "2026-12-09",
-    "tarefas_ok": 9,
+    "tarefas_ok": 10,
     "tarefas": 10,
     "carimbos": [
       {
@@ -92,18 +92,18 @@
       }
     ],
     "em": "2026-12-09",
-    "comando": "python -m unittest hooks/test_gate_respondedor.py scripts/test_install_protection.py scripts/test_watch_chat.py; pytest -q (whatsapp-mcp-server)",
-    "saida": "OK; 256 passed, 1 skipped (symlink sem privilegio no Windows)",
+    "comando": "python -m unittest hooks/test_gate_respondedor.py scripts/test_install_protection.py scripts/test_watch_chat.py scripts/test_conferir_mensagem.py; pytest -q (whatsapp-mcp-server)",
+    "saida": "OK; 264 passed, 1 skipped (symlink sem privilegio no Windows)",
     "mutacao": [
       {
         "tarefa": 1,
         "resultado": "vermelho",
-        "fixture": "test_transcribe.py, caso do log sem texto (volta 2); test_watch_chat.py TestSemResumo"
+        "fixture": "test_conferir_mensagem.py (saida sem content) e test_transcribe.py (erro sem stderr), volta 3"
       },
       {
         "tarefa": 2,
         "resultado": "vermelho",
-        "fixture": "test_external_content.py, caso do last_message envolvido (volta 2)"
+        "fixture": "test_external_content.py, IdExibivelTest (volta 3)"
       },
       {
         "tarefa": 3,
@@ -113,7 +113,7 @@
       {
         "tarefa": 4,
         "resultado": "vermelho",
-        "fixture": "test_gate_respondedor.py, caso do Skill fora de message-standards (volta 2)"
+        "fixture": "test_gate_respondedor.py, matcher do hooks.json com Skill (volta 3)"
       },
       {
         "tarefa": 5,
@@ -146,19 +146,7 @@
         "motivo": "prova com o harness real; a mutacao do hook e a da tarefa 4"
       }
     ],
-    "reaberturas": 2,
-    "reaberto_por": {
-      "estagio": "revisar",
-      "data": "2026-12-09"
-    },
-    "em_voo": [
-      {
-        "agente": "rainforest-mind:executor",
-        "tarefa": "consertos da revisao 2 (9 achados)",
-        "desde": "2026-12-09T13:10:00-03:00",
-        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
-      }
-    ]
+    "reaberturas": 2
   },
   "revisar": {
     "status": "reprovado",
