@@ -22,7 +22,7 @@
     "em": "2026-12-09"
   },
   "executar": {
-    "status": "parcial",
+    "status": "ok",
     "catraca_mutacao": "2026-12-09",
     "tarefas_ok": 10,
     "tarefas": 10,
@@ -106,8 +106,8 @@
       }
     ],
     "em": "2026-12-09",
-    "comando": "python -m unittest hooks/test_gate_respondedor.py scripts/test_install_protection.py scripts/test_watch_chat.py scripts/test_conferir_mensagem.py; pytest -q (whatsapp-mcp-server); conferir_mensagem.py no banco real",
-    "saida": "OK (85); 265 passed, 1 skipped (symlink); banco real ok de outra pasta",
+    "comando": "python -m unittest hooks/test_gate_respondedor.py scripts/test_install_protection.py scripts/test_watch_chat.py scripts/test_conferir_mensagem.py; pytest -q (whatsapp-mcp-server)",
+    "saida": "OK; 265 passed, 1 skipped (symlink)",
     "mutacao": [
       {
         "tarefa": 1,
@@ -137,7 +137,7 @@
       {
         "tarefa": 6,
         "resultado": "vermelho",
-        "fixture": "test_install_protection.py, caso test_agente_sai_com_comando_do_hook_preenchido"
+        "fixture": "test_install_protection.py, test_servidor_com_sublinhado_ou_sem_prefixo_sai_2 (volta 6)"
       },
       {
         "tarefa": 7,
@@ -160,11 +160,7 @@
         "motivo": "prova com o harness real; a mutacao do hook e a da tarefa 4"
       }
     ],
-    "reaberturas": 5,
-    "reaberto_por": {
-      "estagio": "revisar",
-      "data": "2026-12-09"
-    }
+    "reaberturas": 5
   },
   "revisar": {
     "status": "reprovado",
@@ -258,8 +254,13 @@
       {
         "texto": "Luis (2026-12-09): 'sim libero enquanto vc achar necessario' - quinta volta com os achados 1, 3, 4, 5 e 6 da quarta revisao",
         "em": "2026-12-09"
+      },
+      {
+        "texto": "Luis (2026-12-09): 'sim libero enquanto vc achar necessario' - sexta volta com os 3 achados da quinta revisao",
+        "em": "2026-12-09"
       }
-    ]
+    ],
+    "liberado_em": "2026-12-09"
   },
   "verificar": {
     "status": "pendente"
