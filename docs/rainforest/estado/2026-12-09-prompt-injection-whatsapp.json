@@ -26,25 +26,13 @@
     "catraca_mutacao": "2026-12-09",
     "em_voo": [
       {
-        "agente": "executor-t1b",
-        "tarefa": "1 vigia sem resumo (redespacho)",
-        "desde": "2026-12-09T11:11:51-03:00",
-        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
-      },
-      {
-        "agente": "executor-t2e-t3",
-        "tarefa": "emenda 2 + tarefa 3",
-        "desde": "2026-12-09T11:11:51-03:00",
-        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
-      },
-      {
-        "agente": "executor-t4e-t5",
-        "tarefa": "emenda 4 + tarefa 5",
-        "desde": "2026-12-09T11:11:51-03:00",
+        "agente": "executor-t7b",
+        "tarefa": "7 instaladores (redespacho)",
+        "desde": "2026-12-09T11:21:06-03:00",
         "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
       }
     ],
-    "tarefas_ok": 0,
+    "tarefas_ok": 6,
     "tarefas": 10,
     "carimbos": [
       {
@@ -81,6 +69,20 @@
         "iteracao": 1,
         "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
         "ts": "2026-12-09T14:11:51.216Z"
+      },
+      {
+        "tarefa": 6,
+        "hash_base": "05e5220",
+        "iteracao": 1,
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
+        "ts": "2026-12-09T14:21:06.748Z"
+      },
+      {
+        "tarefa": 7,
+        "hash_base": "e47d6c2",
+        "iteracao": 1,
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
+        "ts": "2026-12-09T14:21:06.748Z"
       }
     ],
     "em": "2026-12-09"

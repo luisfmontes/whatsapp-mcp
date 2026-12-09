@@ -105,6 +105,18 @@ Read `~/.claude.json`, add (or update, if reconfiguring) an entry under `mcpServ
 
 Preserve every other existing entry in `mcpServers` — only add/replace this one key. Then tell the user to restart Claude Code (or reconnect MCP servers) so the server picks up the fresh install.
 
+## 4b. Install the --auto protection
+
+The installers ask about this at the end of the Python step, but a run without a terminal (or without `--yes` / `-Yes`) skips it. Check that `~/.claude/agents/whatsapp-respondedor.md` exists; if it does not, ask the user for permission (it writes into `~/.claude`) and run:
+
+```
+<resolved INSTALL_DIR>/whatsapp-mcp-server/.venv/bin/python <resolved INSTALL_DIR>/scripts/install_protection.py --python <resolved INSTALL_DIR>/whatsapp-mcp-server/.venv/bin/python
+```
+
+On Windows the python is `<resolved INSTALL_DIR>\whatsapp-mcp-server\.venv\Scripts\python.exe`.
+
+Without this step, `/whatsapp-mcp:vigiar --auto` refuses to arm: the responder agent and its hook are what keep an automatic reply from acting on instructions hidden in a chat message.
+
 ## 5. Smoke test
 
 Call `mcp__<SERVER_NAME>__search_contacts` with a short query. If it returns data (even an empty list without error), report setup as successful.
