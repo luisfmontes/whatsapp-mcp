@@ -467,20 +467,20 @@ def _mentions_by_name(text: str, mentions: List[str], account: Optional[str] = N
 
 ABRE_EXTERNO = "<conteudo-externo>"
 FECHA_EXTERNO = "</conteudo-externo>"
-FECHA_RE = re.compile(r"<\s*/\s*conteudo-externo", re.IGNORECASE)
-FECHA_NEUTRO = "&lt;/conteudo-externo"
+_MENOR_RE = re.compile("[<＜﹤‹〈⟨〈❬❮]")
 
 
 def _delimitar_externo(texto):
     """Cerca texto escrito por terceiro com <conteudo-externo>...</conteudo-externo>.
 
-    Qualquer fechamento que o texto traga (em qualquer caixa, com espaços) é
-    neutralizado, para que o texto inteiro fique dentro de um único par.
+    Todo "<" (e os sinais que parecem "<") vira "&lt;", então nenhuma tag cabe
+    dentro do texto, nem um fechamento com caractere de largura zero no meio.
+    O texto inteiro fica dentro de um único par.
     Vazio ou None sai como "" (sem par vazio).
     """
     if not texto:
         return ""
-    return ABRE_EXTERNO + FECHA_RE.sub(FECHA_NEUTRO, texto) + FECHA_EXTERNO
+    return ABRE_EXTERNO + _MENOR_RE.sub("&lt;", texto) + FECHA_EXTERNO
 
 
 def _truncate_preview(text: str, limit: int = 80) -> str:
