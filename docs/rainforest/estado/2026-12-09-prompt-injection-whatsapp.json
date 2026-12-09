@@ -342,8 +342,11 @@
     "head": "f4d1d1ca1297c72bd84da23b2308b063b09a972d"
   },
   "fechar": {
-    "status": "pendente",
-    "em": "2026-12-09"
+    "status": "ok",
+    "em": "2026-12-09",
+    "acao": "merge",
+    "pr": 64,
+    "merge_commit": "ef7f761"
   },
   "decididos": [
     {
