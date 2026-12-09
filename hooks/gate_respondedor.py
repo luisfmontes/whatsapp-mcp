@@ -5,6 +5,7 @@ So biblioteca padrao. Recusa = exit 2 com `gate_respondedor: <motivo>` no stderr
 """
 import json
 import os
+import pathlib
 import re
 import sqlite3
 import sys
@@ -82,7 +83,8 @@ def destinatario_ok(recipient, entrada):
 
 
 def chat_da_mensagem(db, message_id):
-    con = sqlite3.connect("file:%s?mode=ro" % db.replace("\\", "/"), uri=True)
+    # as_uri() escapa "#", "%" e afins no caminho; montar a URI na mao quebra.
+    con = sqlite3.connect(pathlib.Path(db).resolve().as_uri() + "?mode=ro", uri=True)
     try:
         return [r[0] for r in con.execute(
             "SELECT chat_jid FROM messages WHERE id = ?", (message_id,))]

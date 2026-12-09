@@ -44,11 +44,18 @@ import sqlite3
 import sys
 from datetime import datetime
 
+# watch_chat.py mora na mesma pasta (scripts/) e tambem e so stdlib; quando
+# este arquivo roda como script, sys.path[0] e essa pasta.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from watch_chat import _id_seguro  # noqa: E402
+
 _ID_RE = re.compile(r"[A-Za-z0-9]{1,64}")
 
 # Copiado de whatsapp-mcp-server/whatsapp.py (ABRE_EXTERNO, FECHA_EXTERNO,
 # _MENOR_RE e _delimitar_externo, a D3): este script e stdlib e standalone,
-# nao importa o servidor. Manter igual aos de la.
+# e o servidor tem dependencias (requests etc.), entao nao da para importa-lo.
+# Manter igual aos de la: scripts/test_conferir_mensagem.py compara as duas
+# copias (constantes e saidas) e fica vermelho se divergirem.
 ABRE_EXTERNO = "<conteudo-externo>"
 FECHA_EXTERNO = "</conteudo-externo>"
 _MENOR_RE = re.compile("[<\uff1c\ufe64\u2039\u2329\u27e8\u3008\u276c\u276e]")
@@ -84,11 +91,6 @@ def _instante(valor):
     except ValueError:
         return None
     return dt if dt.tzinfo else dt.astimezone()
-
-
-def _id_exibivel(id_):
-    # O id e escolhido pelo cliente de quem envia: so sai o alfanumerico curto.
-    return id_ if isinstance(id_, str) and _ID_RE.fullmatch(id_) else "id-invalido"
 
 
 def _db_uri(db_path):
@@ -140,7 +142,7 @@ def _do_dono_desde(args, out):
         print(_linha_json({"erro": "nao-encontrada"}), file=out)
         return 1
     for id_, ts in achadas:
-        print(_linha_json({"id": _id_exibivel(id_), "timestamp": str(ts)}), file=out)
+        print(_linha_json({"id": _id_seguro(id_), "timestamp": str(ts)}), file=out)
     return 0
 
 

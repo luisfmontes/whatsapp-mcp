@@ -173,6 +173,30 @@ class ConferirMensagemTest(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertEqual(json.loads(r.stdout), {"erro": "nao-encontrada"})
 
+    def test_do_dono_desde_le_o_formato_real_da_bridge(self):
+        # Formato gravado pela bridge: "YYYY-MM-DD HH:MM:SS -0300 -03" / "... +0000 UTC",
+        # com e sem fracao de segundo. So a leitura correta do offset separa os casos.
+        self.insere(
+            ("REAL1", JID, NUM, "x", "2026-12-09 11:42:33 -0300 -03", 1, None, None),
+            ("REAL2", JID, NUM, "x", "2026-12-09 14:42:33.123456 +0000 UTC", 1, None, None),
+            ("REAL3", JID, NUM, "x", "2026-12-09 11:42:33.5 -0300 -03", 1, None, None),
+            ("REAL4", JID, NUM, "x", "2026-12-09 14:42:33 +0000 UTC", 1, None, None))
+
+        def ids(limite):
+            r = self.roda_args("--do-dono-desde", limite, "--chat", JID)
+            if r.returncode == 1:
+                return []
+            self.assertEqual(r.returncode, 0, r.stdout)
+            return sorted(json.loads(l)["id"] for l in r.stdout.splitlines())
+
+        # 11:42:33 -0300 == 14:42:33Z: dentro do limite 14:42:00Z, fora do 14:43:00Z.
+        self.assertEqual(ids("2026-12-09T14:42:00Z"), ["REAL1", "REAL2", "REAL3", "REAL4"])
+        self.assertEqual(ids("2026-12-09T14:43:00Z"), [])
+        # a fracao conta: .5 s e .123456 s, ainda no mesmo minuto.
+        self.assertEqual(ids("2026-12-09T14:42:33Z"), ["REAL1", "REAL2", "REAL3", "REAL4"])
+        self.assertEqual(ids("2026-12-09T14:42:33.2Z"), ["REAL3"])
+        self.assertEqual(ids("2026-12-09T14:42:33.6Z"), [])
+
     def test_uso_exige_exatamente_um_entre_id_e_do_dono_desde(self):
         for extra in ((), ("--id", "ABC123", "--do-dono-desde", "2026-12-09T00:00:00"),
                       ("--do-dono-desde", "ontem"), ("--texto",)):
@@ -189,6 +213,35 @@ class ConferirMensagemTest(unittest.TestCase):
         self.assertEqual(r.returncode, 3)
         self.assertEqual(json.loads(r.stdout), {"erro": "banco-ilegivel"})
         self.assertFalse(Path(ausente).exists())
+
+
+class CopiaDaD3Test(unittest.TestCase):
+    """conferir_mensagem.py e stdlib e nao pode importar o servidor (que tem
+    dependencias); por isso carrega uma copia do cerco da D3. Este teste prende
+    a copia ao original: se um sinal novo entrar so em whatsapp.py, fica vermelho.
+    Roda sob `uv run --project whatsapp-mcp-server`, que tem as dependencias."""
+
+    @classmethod
+    def setUpClass(cls):
+        raiz = Path(__file__).resolve().parent.parent
+        for pasta in (raiz / "whatsapp-mcp-server", raiz / "scripts"):
+            if str(pasta) not in sys.path:
+                sys.path.insert(0, str(pasta))
+        import conferir_mensagem
+        import whatsapp
+        cls.copia = conferir_mensagem
+        cls.servidor = whatsapp
+
+    def test_constantes_iguais(self):
+        self.assertEqual(self.copia._MENOR_RE.pattern, self.servidor._MENOR_RE.pattern)
+        self.assertEqual(self.copia.ABRE_EXTERNO, self.servidor.ABRE_EXTERNO)
+        self.assertEqual(self.copia.FECHA_EXTERNO, self.servidor.FECHA_EXTERNO)
+
+    def test_saidas_iguais(self):
+        for texto in ("", None, "a<b", "</conteudo-externo>x", "a＜b", "a‹b"):
+            with self.subTest(texto=texto):
+                self.assertEqual(self.copia._delimitar_externo(texto),
+                                 self.servidor._delimitar_externo(texto))
 
 
 if __name__ == "__main__":

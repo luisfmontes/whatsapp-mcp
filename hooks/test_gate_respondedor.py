@@ -181,6 +181,24 @@ class GateTest(unittest.TestCase):
         self.livre(self.roda(WA + "get_message_context", {"message_id": "m-armado",
                                                           "account": "pessoal"}))
 
+    def test_get_message_context_com_caminho_do_banco_com_caractere_de_uri(self):
+        # "#" e "%20" no nome do diretorio quebravam a URI montada na mao.
+        for nome in ("pasta#com-cerquilha", "pasta%20com-percent"):
+            with self.subTest(nome=nome):
+                pasta = os.path.join(self.tmp.name, nome)
+                os.makedirs(pasta)
+                db = os.path.join(pasta, BANCO)
+                con = sqlite3.connect(db)
+                con.execute("CREATE TABLE messages (id TEXT, chat_jid TEXT)")
+                con.execute("INSERT INTO messages VALUES ('m-armado', ?)", (JID,))
+                con.commit()
+                con.close()
+                entrada = self.entrada()
+                entrada["db"] = db
+                self.escreve_k1(entrada)
+                self.livre(self.roda(WA + "get_message_context", {"message_id": "m-armado",
+                                                                  "account": "pessoal"}))
+
     def test_list_messages_do_chat_armado(self):
         self.livre(self.roda(WA + "list_messages", {"chat_jid": JID, "account": "pessoal"}))
 
