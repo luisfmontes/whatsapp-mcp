@@ -22,8 +22,54 @@
     "em": "2026-12-09"
   },
   "executar": {
-    "status": "pendente",
-    "catraca_mutacao": "2026-12-09"
+    "status": "parcial",
+    "catraca_mutacao": "2026-12-09",
+    "em_voo": [
+      {
+        "agente": "executor-t1",
+        "tarefa": "1 vigia sem resumo",
+        "desde": "2026-12-09T11:04:04-03:00",
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
+      },
+      {
+        "agente": "executor-t2",
+        "tarefa": "2 delimitadores",
+        "desde": "2026-12-09T11:04:04-03:00",
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
+      },
+      {
+        "agente": "executor-t4",
+        "tarefa": "4 hook respondedor",
+        "desde": "2026-12-09T11:04:04-03:00",
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
+      }
+    ],
+    "tarefas_ok": 0,
+    "tarefas": 10,
+    "carimbos": [
+      {
+        "tarefa": 1,
+        "hash_base": "7d3b70f",
+        "iteracao": 1,
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
+        "ts": "2026-12-09T14:04:04.413Z"
+      },
+      {
+        "tarefa": 2,
+        "hash_base": "7d3b70f",
+        "iteracao": 1,
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
+        "ts": "2026-12-09T14:04:04.413Z"
+      },
+      {
+        "tarefa": 4,
+        "hash_base": "7d3b70f",
+        "iteracao": 1,
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
+        "ts": "2026-12-09T14:04:04.413Z"
+      }
+    ],
+    "em": "2026-12-09"
   },
   "revisar": {
     "status": "pendente"
@@ -33,5 +79,14 @@
   },
   "fechar": {
     "status": "pendente"
-  }
+  },
+  "decididos": [
+    {
+      "pergunta": "Tarefa 1: a linha NEW MESSAGES diz 'last <id>' no plano, mas o codigo imprime o timestamp (pending[-1][1], coluna timestamp do SELECT). Manter o timestamp ou trocar por id?",
+      "escolha": "manter o timestamp; o plano estava errado",
+      "porque": "o plano manda manter a linha sem a flag como hoje, e trocar o campo mudaria a saida de quem ja le a vigia; os ids ja vao no resumo id:tipo",
+      "estagio": "executar",
+      "em": "2026-12-09T14:07:39.886Z"
+    }
+  ]
 }
