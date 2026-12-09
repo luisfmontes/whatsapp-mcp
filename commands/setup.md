@@ -115,7 +115,7 @@ The installers ask about this at the end of the Python step, but a run without a
 
 On Windows the python is `<resolved INSTALL_DIR>\whatsapp-mcp-server\.venv\Scripts\python.exe`.
 
-`--servidor` is the key chosen for this install in `~/.claude.json` (`<resolved SERVER_NAME>`, e.g. `whatsapp-personal`): the agent lists only `mcp__<name>__*` tools, so without it an install whose key is not `whatsapp` ends up with a responder that has no usable tool. **Pass one `--servidor` for each WhatsApp server registered** (e.g. `whatsapp` and `whatsapp-trabalho`): the agent file is rewritten on every run, and a single `--servidor` leaves the responder without the tools of the other servers.
+`--servidor` is the key chosen for this install in `~/.claude.json` (`<resolved SERVER_NAME>`, e.g. `whatsapp-personal`): the agent lists only `mcp__<name>__*` tools, so without it an install whose key is not `whatsapp` ends up with a responder that has no usable tool. **Pass one `--servidor` for each WhatsApp server registered** (e.g. `whatsapp` and `whatsapp-trabalho`): the agent file is rewritten on every run, and a single `--servidor` leaves the responder without the tools of the other servers. The name has to start with `whatsapp` and use only letters, digits and `-` (no `_`): the responder's hook recognizes WhatsApp tools by that prefix, and the installer refuses any other name.
 
 Without this step, `/whatsapp:vigiar --auto` refuses to arm: the responder agent and its hook are what keep an automatic reply from acting on instructions hidden in a chat message.
 

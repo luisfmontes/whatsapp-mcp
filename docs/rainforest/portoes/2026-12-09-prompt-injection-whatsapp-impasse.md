@@ -39,3 +39,9 @@ A quarta revisão fechou os 4 achados da terceira e não achou furo de seguranç
 ## O que o Luís decidiu (2026-12-09)
 
 "sim libero enquanto vc achar necessario": voltas extras liberadas enquanto a janela principal julgar necessário. Os achados 2 e 7 são documentos do fluxo e foram corrigidos pela janela principal; os outros cinco vão ao executor na quinta volta.
+
+## Volta 5 (2026-12-09)
+
+A quinta revisão fechou 6 dos 7 achados da quarta. O sétimo (margem de relógio) abriu um defeito de contagem: a janela de 2 minutos sobrepõe a rodada anterior e contaria de novo uma resposta já registrada. Vieram também dois achados [baixa]: nome de servidor com `_` aceito pelo instalador mas não pelo hook, e `send_audio_message` sem a recusa da D4 (preexistente).
+
+Sexta volta, sob a liberação "enquanto vc achar necessario", feita pela janela principal por serem três ajustes pequenos: o `vigiar.md` guarda os ids já contados e só confirma e registra os da rodada; o instalador exige nome `whatsapp[A-Za-z0-9-]*`, com teste e mutação vermelha; o `send_audio_message` fica como resíduo aceito no design.

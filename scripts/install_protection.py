@@ -63,8 +63,10 @@ def main(argv=None):
               "(--python ou --claude-dir)", file=sys.stderr)
         return 2
     for servidor in args.servidor:
-        if not re.fullmatch(r"[A-Za-z0-9_-]+", servidor):
-            print("erro: --servidor so aceita letras, digitos, '_' e '-'",
+        # O hook reconhece as ferramentas por `mcp__whatsapp[^_]*__`: nome fora
+        # desse formato daria um respondedor que o hook recusa em toda chamada.
+        if not re.fullmatch(r"whatsapp[A-Za-z0-9-]*", servidor):
+            print("erro: --servidor tem de comecar com 'whatsapp' e so ter letras, digitos e '-' (sem '_')",
                   file=sys.stderr)
             return 2
     servidores = list(dict.fromkeys(args.servidor))

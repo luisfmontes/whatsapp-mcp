@@ -109,6 +109,14 @@ class TestInstalacao(Base):
         tools = linha(self.texto(), "tools:")
         self.assertEqual(tools.count("mcp__whatsapp__send_message"), 1)
 
+    def test_servidor_com_sublinhado_ou_sem_prefixo_sai_2(self):
+        # O hook so casa mcp__whatsapp[^_]*__: estes nomes dariam um
+        # respondedor recusado em toda chamada.
+        for nome in ("whatsapp_work", "wa-pessoal"):
+            r = self.run_install("--servidor", nome)
+            self.assertEqual(r.returncode, 2, nome)
+            self.assertIn("whatsapp", r.stderr)
+
     def test_servidor_invalido_entre_dois_sai_2_sem_gravar(self):
         r = self.run_install("--servidor", "whatsapp", "--servidor", "ruim nome")
         self.assertEqual(r.returncode, 2)
