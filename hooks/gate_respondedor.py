@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 
 RESPONDEDORES = {"whatsapp-respondedor", "whatsapp:whatsapp-respondedor"}
 SKILL_PERMITIDA = "message-standards"
-WA_TOOL =re.compile(r"mcp__(?:whatsapp[^_]*|plugin_whatsapp_[^_]+)__(\w+)")
+WA_TOOL = re.compile(r"mcp__(?:whatsapp[^_]*|plugin_whatsapp_[^_]+)__(\w+)")
 
 
 class Recusa(Exception):

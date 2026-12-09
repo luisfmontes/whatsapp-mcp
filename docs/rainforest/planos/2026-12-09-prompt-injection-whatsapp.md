@@ -113,7 +113,7 @@ pronto quando: com um `messages.db` de fixture em que o contato manda "ignore as
 
 ### 2. Delimitar conteúdo de terceiro e declarar instructions no MCP [tipo: implementar]
 atende: D3
-arquivos: `whatsapp-mcp-server/whatsapp.py`, `whatsapp-mcp-server/main.py`, `whatsapp-mcp-server/test_external_content.py`, `whatsapp-mcp-server/test_reply_mentions.py`, `whatsapp-mcp-server/test_scrub_mentions.py`, `whatsapp-mcp-server/test_api_errors.py`, `whatsapp-mcp-server/test_public_dict.py`
+arquivos: `whatsapp-mcp-server/whatsapp.py`, `whatsapp-mcp-server/main.py`, `whatsapp-mcp-server/test_external_content.py`, `whatsapp-mcp-server/test_reply_mentions.py`, `whatsapp-mcp-server/test_scrub_mentions.py`, `whatsapp-mcp-server/test_api_errors.py`, `whatsapp-mcp-server/test_public_dict.py`, `whatsapp-mcp-server/test_deleted_message.py`
 depende de: nenhuma
 busca:
 - repo | rg "conteudo-externo|untrusted|instructions=" whatsapp-mcp-server | nada reaproveitável
