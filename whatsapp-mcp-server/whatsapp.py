@@ -7,6 +7,7 @@ from typing import Optional, List, Tuple, Dict, Any
 from urllib.parse import urlparse, urlunparse
 import os
 import os.path
+from pathlib import Path
 import requests
 import json
 import audio
@@ -934,6 +935,49 @@ def send_message(
     except Exception as e:
         return False, f"Unexpected error: {str(e)}"
 
+def _dentro_de(alvo, base):
+    """True se `alvo` esta em `base` ou dentro dela. Ambos ja normalizados."""
+    try:
+        return os.path.commonpath([alvo, base]) == base
+    except ValueError:  # unidades diferentes no Windows
+        return False
+
+
+def _caminho_recusado(media_path) -> Optional[str]:
+    """Motivo para o `send_file` recusar `media_path`, ou None se pode enviar.
+
+    Le a casa do usuario e WHATSAPP_SEND_FILE_ALLOW a cada chamada, nunca no import.
+    """
+    def norm(p):
+        return os.path.normcase(os.path.realpath(p))
+
+    casa = Path.home()
+    alvo = norm(media_path)
+    nome = os.path.basename(alvo)
+
+    if _dentro_de(alvo, norm(casa / ".claude")):
+        return "send_file recusado: ~/.claude guarda credenciais e configuração"
+    if _dentro_de(alvo, norm(casa / ".ssh")):
+        return "send_file recusado: ~/.ssh guarda chaves"
+    if (
+        os.path.dirname(alvo) == norm(casa / ".whatsapp-mcp")
+        and nome in ("accounts.json", "perfil.json", "vigias-auto.json")
+    ):
+        return "send_file recusado: configuração do whatsapp-mcp"
+    if nome.endswith(".db"):
+        return "send_file recusado: banco de dados (.db) pode conter sessão e mensagens"
+    if nome == ".env" or nome.endswith(".env"):
+        return "send_file recusado: arquivo .env guarda segredos"
+    liberados = [
+        norm(d)
+        for d in os.environ.get("WHATSAPP_SEND_FILE_ALLOW", "").split(os.pathsep)
+        if d
+    ]
+    if liberados and not any(_dentro_de(alvo, d) for d in liberados):
+        return "send_file recusado: fora de WHATSAPP_SEND_FILE_ALLOW"
+    return None
+
+
 def send_file(
     recipient: str,
     media_path: str,
@@ -959,6 +1003,10 @@ def send_file(
 
         if not media_path:
             return False, "Media path must be provided"
+
+        motivo = _caminho_recusado(media_path)
+        if motivo:
+            return False, motivo
 
         if not os.path.isfile(media_path):
             return False, f"Media file not found: {media_path}"
