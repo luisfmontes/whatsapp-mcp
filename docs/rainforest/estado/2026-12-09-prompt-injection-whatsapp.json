@@ -22,7 +22,7 @@
     "em": "2026-12-09"
   },
   "executar": {
-    "status": "ok",
+    "status": "parcial",
     "catraca_mutacao": "2026-12-09",
     "tarefas_ok": 10,
     "tarefas": 10,
@@ -146,14 +146,20 @@
         "motivo": "prova com o harness real; a mutacao do hook e a da tarefa 4"
       }
     ],
-    "reaberturas": 2
+    "reaberturas": 3,
+    "reaberto_por": {
+      "estagio": "revisar",
+      "data": "2026-12-09"
+    }
   },
   "revisar": {
     "status": "reprovado",
     "snapshot": {
-      "head": "a58754a6df035a942e787f5a5a093175ed991aef",
+      "head": "96b5455e251524897e56f8d1a22340b62f44c1f4",
       "caminhos_sujos": [
         "hooks/__pycache__/",
+        "scripts/__pycache__/test_bridge_watchdog.cpython-311.pyc",
+        "scripts/__pycache__/test_conferir_mensagem.cpython-311.pyc",
         "scripts/__pycache__/test_install_protection.cpython-311.pyc",
         "scripts/__pycache__/test_watch_chat.cpython-311.pyc",
         "scripts/__pycache__/watch_chat.cpython-311.pyc"
@@ -162,23 +168,23 @@
     "vereditos": [
       {
         "agente": "rainforest-mind:revisor",
-        "agente_id": "a160fe151d36a5ff2",
+        "agente_id": "a3a8d0397eb459aa7",
         "veredito": "reprovado",
         "em": "2026-12-09",
-        "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a160fe151d36a5ff2.jsonl"
+        "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a3a8d0397eb459aa7.jsonl"
       }
     ],
     "em_voo": [
       {
         "agente": "rainforest-mind:revisor",
-        "tarefa": "revisao volta 2, diff 80ae046...a58754a",
-        "desde": "2026-12-09T12:45:00-03:00",
+        "tarefa": "revisao volta 3, diff 80ae046...96b5455",
+        "desde": "2026-12-09T13:40:00-03:00",
         "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
       }
     ],
     "em": "2026-12-09",
-    "achados": 9,
-    "tentativas": 2,
+    "achados": 4,
+    "tentativas": 3,
     "voltas": [
       {
         "volta": 1,
@@ -189,6 +195,18 @@
             "veredito": "reprovado",
             "em": "2026-12-09",
             "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a7d290fc4a7896544.jsonl"
+          }
+        ]
+      },
+      {
+        "volta": 2,
+        "vereditos": [
+          {
+            "agente": "rainforest-mind:revisor",
+            "agente_id": "a160fe151d36a5ff2",
+            "veredito": "reprovado",
+            "em": "2026-12-09",
+            "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a160fe151d36a5ff2.jsonl"
           }
         ]
       }

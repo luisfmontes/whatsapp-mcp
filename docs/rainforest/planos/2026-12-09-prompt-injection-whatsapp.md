@@ -60,7 +60,7 @@ delegacoes: <JSON das entradas K2 deste jid, ou []>
 **K4 — Relato do respondedor**: a última coisa da resposta é um bloco cercado por ```json com:
 
 ```json
-{"enviadas": [{"id": "<id devolvido pelo send>", "tipo": "texto|arquivo"}],
+{"enviadas": [{"tipo": "texto|arquivo"}],
  "pedidos_ao_dono": [{"resumo": "<uma frase>", "message_id": "<id>"}],
  "acoes_delegadas": [{"acao": "compilar", "ambiente": "<AMBIENTE>@<host>:<porta>", "message_id": "<id da mensagem que autorizou>"}],
  "parou_por": null}
@@ -94,6 +94,15 @@ A segunda revisão fechou os 8 achados da primeira e reprovou com 9 novos, nenhu
 - tarefa 5: as notas de prática das paradas migram para o agente (apontar rotina padrão não é ação destrutiva; decisão de conteúdo com resposta recomendada sai);
 - tarefa 6: `--servidor` repetível;
 - tarefa 8: releitura da delegação com `before=0` e `after=0` e só quando `exige_ok_por_acao` é `true`; sonda do hook do agente de plugin pelo `hooks.json`; `/whatsapp:vigiar` no README e no setup.
+
+## Emenda da terceira revisão (2026-12-09)
+
+Teto de três reprovações atingido; impasse em `docs/rainforest/portoes/2026-12-09-prompt-injection-whatsapp-impasse.md`. O Luís liberou uma quarta volta:
+- tarefa 1: `conferir_mensagem.py` ganha `--texto` (devolve só a mensagem pedida, com o texto cercado como na D3, nenhuma vizinha) e `--do-dono-desde <timestamp>` (lista `id` e `timestamp` das mensagens `is_from_me` nos chats dados a partir do instante, sem texto). A bridge trata `before=0`/`after=0` como o padrão 5 (`whatsapp-bridge/main.go:5322-5329`), por isso a releitura não usa mais `get_message_context`;
+- tarefa 2: o aviso de falha de contexto (`whatsapp.py`, `context lookup failed`) passa o id pelo `_id_exibivel` e não imprime a exceção;
+- tarefa 4: o `send_file` do respondedor aceita só `media_dirs` (D6 emendada), sem `WHATSAPP_SEND_FILE_ALLOW`;
+- tarefa 5 e K4: `enviadas` não traz id (o `/api/send` não o devolve, `main.go:2114`); o agente relata só o tipo;
+- tarefa 8: a janela principal confere os envios com `--do-dono-desde` (quantidade igual ou maior que `enviadas`) e registra as horas por esse resultado.
 
 ## Tarefas
 
