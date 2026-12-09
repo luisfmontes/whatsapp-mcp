@@ -22,7 +22,7 @@
     "em": "2026-12-09"
   },
   "executar": {
-    "status": "parcial",
+    "status": "ok",
     "catraca_mutacao": "2026-12-09",
     "tarefas_ok": 10,
     "tarefas": 10,
@@ -96,16 +96,23 @@
         "iteracao": 4,
         "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
         "ts": "2026-12-09T17:15:23.881Z"
+      },
+      {
+        "tarefa": 2,
+        "hash_base": "393b1e5",
+        "iteracao": 5,
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
+        "ts": "2026-12-09T17:45:00.917Z"
       }
     ],
     "em": "2026-12-09",
-    "comando": "python -m unittest hooks/test_gate_respondedor.py scripts/test_install_protection.py scripts/test_watch_chat.py scripts/test_conferir_mensagem.py; pytest -q (whatsapp-mcp-server); conferir_mensagem.py --do-dono-desde e --texto no banco real",
-    "saida": "OK; 265 passed, 1 skipped (symlink); banco real: mensagem do dono das 11:42:33 achada, texto cercado",
+    "comando": "python -m unittest hooks/test_gate_respondedor.py scripts/test_install_protection.py scripts/test_watch_chat.py scripts/test_conferir_mensagem.py; pytest -q (whatsapp-mcp-server); conferir_mensagem.py no banco real",
+    "saida": "OK (85); 265 passed, 1 skipped (symlink); banco real ok de outra pasta",
     "mutacao": [
       {
         "tarefa": 1,
         "resultado": "vermelho",
-        "fixture": "test_conferir_mensagem.py, --texto cercado e --do-dono-desde so is_from_me (volta 4)"
+        "fixture": "test_conferir_mensagem.py, copia da D3 presa e formato real de timestamp (volta 5)"
       },
       {
         "tarefa": 2,
@@ -120,7 +127,7 @@
       {
         "tarefa": 4,
         "resultado": "vermelho",
-        "fixture": "test_gate_respondedor.py, send_file da pasta do WHATSAPP_SEND_FILE_ALLOW barrado (volta 4)"
+        "fixture": "test_gate_respondedor.py, banco em pasta com # e %20 (volta 5)"
       },
       {
         "tarefa": 5,
@@ -153,11 +160,7 @@
         "motivo": "prova com o harness real; a mutacao do hook e a da tarefa 4"
       }
     ],
-    "reaberturas": 4,
-    "reaberto_por": {
-      "estagio": "revisar",
-      "data": "2026-12-09"
-    }
+    "reaberturas": 4
   },
   "revisar": {
     "status": "reprovado",
