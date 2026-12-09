@@ -158,6 +158,10 @@ O que fazer em `whatsapp.py`, a função `_caminho_recusado(media_path) -> Optio
   6. com a lista de liberação definida (diretórios separados por `os.pathsep`, cada um resolvido igual) e o alvo fora de todos → `"send_file recusado: fora de WHATSAPP_SEND_FILE_ALLOW"`.
 - Senão, `None`.
 - "Dentro de" compara caminhos normalizados com `os.path.commonpath`.
+- Emenda de 2026-12-09 (revisão de segurança automática):
+  - (i) A regra 4 também recusa os arquivos auxiliares do SQLite: o nome casa `re.search(r"\.db(-wal|-shm|-journal)?$", nome, re.IGNORECASE)`. O `messages.db-wal` guarda as mensagens recentes.
+  - (ii) O `send_file` manda à bridge o caminho resolvido que foi conferido (`os.path.realpath(media_path)`), nunca o texto cru. A bridge roda em outra pasta, e um caminho relativo apontaria para outro arquivo lá.
+  - Mutações desta emenda: em (i), trocar a regex pela checagem antiga `nome.endswith(".db")` deixa `test_wal_do_sqlite_e_recusado` vermelho; em (ii), mandar `media_path` cru deixa `test_bridge_recebe_caminho_resolvido` vermelho.
 
 No `send_file` (`whatsapp.py:919`), logo depois da checagem de `media_path` vazio e antes do `os.path.isfile`: `motivo = _caminho_recusado(media_path)` e `if motivo: return False, motivo`. O `send_audio_message` fica de fora de propósito: ele só aceita áudio gerado, e não está no conjunto de ferramentas do respondedor.
 

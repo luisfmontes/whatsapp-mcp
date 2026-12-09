@@ -129,6 +129,13 @@
       "porque": "o id de mensagem do WhatsApp e escolhido pelo cliente de quem envia; sem filtro, o --sem-resumo deixaria texto do contato chegar a janela principal",
       "estagio": "executar",
       "em": "2026-12-09T14:12:48.728Z"
+    },
+    {
+      "pergunta": "Revisao de seguranca: send_file deixava passar os auxiliares do SQLite (-wal/-shm/-journal) e mandava o caminho cru (relativo) a bridge",
+      "escolha": "recusar os auxiliares do SQLite e mandar a bridge o realpath conferido",
+      "porque": "o -wal guarda mensagens recentes; a bridge resolve caminho relativo em outra pasta e abriria um arquivo diferente do conferido",
+      "estagio": "executar",
+      "em": "2026-12-09T14:15:47.786Z"
     }
   ]
 }
