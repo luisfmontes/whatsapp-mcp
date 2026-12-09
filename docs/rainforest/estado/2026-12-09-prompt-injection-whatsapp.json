@@ -87,6 +87,27 @@
       "porque": "o plano manda manter a linha sem a flag como hoje, e trocar o campo mudaria a saida de quem ja le a vigia; os ids ja vao no resumo id:tipo",
       "estagio": "executar",
       "em": "2026-12-09T14:07:39.886Z"
+    },
+    {
+      "pergunta": "Revisao de seguranca: delimitador contornavel por fechamento com caractere de largura zero ou < de largura total",
+      "escolha": "escapar todo < e sinais parecidos como &lt; dentro do conteudo externo",
+      "porque": "sem < nenhuma tag se forma, qualquer que seja o nome; custo aceito: '<3' aparece como '&lt;3'",
+      "estagio": "executar",
+      "em": "2026-12-09T14:11:11.218Z"
+    },
+    {
+      "pergunta": "Revisao de seguranca: get_message_context so por id, e a chave de messages e (id, chat_jid)",
+      "escolha": "o hook aceita so se todas as linhas com aquele id estiverem nos jids armados",
+      "porque": "id repetido em outro chat faria a bridge devolver a mensagem de outra conversa",
+      "estagio": "executar",
+      "em": "2026-12-09T14:11:11.454Z"
+    },
+    {
+      "pergunta": "Revisao de seguranca: hook falha aberto se o interpretador faltar ou estourar o tempo (exit diferente de 2 nao bloqueia)",
+      "escolha": "aceitar como residuo, citado no PR; segunda camada e a lista tools do agente",
+      "porque": "nao ha como o harness bloquear quando o proprio comando nao roda; a lista tools ja tira Bash/Write/Edit do agente e o instalador grava o python absoluto validado na instalacao",
+      "estagio": "executar",
+      "em": "2026-12-09T14:11:11.678Z"
     }
   ]
 }

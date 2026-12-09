@@ -110,15 +110,15 @@ busca:
 desfecho: estender
 mutacao:
   arquivo: `whatsapp-mcp-server/whatsapp.py`
-  de: `FECHA_RE.sub(FECHA_NEUTRO, texto)`
+  de: `_MENOR_RE.sub("&lt;", texto)`
   para: `texto`
   bateria: `bash -c "cd whatsapp-mcp-server && uv run python -m unittest test_external_content"`
   fixture: `test_external_content.py, caso test_tag_de_fechamento_no_texto_nao_escapa`
 prova: `bash -c "cd whatsapp-mcp-server && uv run python -m unittest test_external_content"`
 
 O que fazer em `whatsapp.py`:
-- Constantes: `ABRE_EXTERNO = "<conteudo-externo>"`, `FECHA_EXTERNO = "</conteudo-externo>"`, `FECHA_RE = re.compile(r"<\s*/\s*conteudo-externo", re.IGNORECASE)` e `FECHA_NEUTRO = "&lt;/conteudo-externo"`.
-- Função `_delimitar_externo(texto)`: devolve `""` se `texto` for vazio ou `None`; senão, `ABRE_EXTERNO + FECHA_RE.sub(FECHA_NEUTRO, texto) + FECHA_EXTERNO`.
+- Constantes: `ABRE_EXTERNO = "<conteudo-externo>"`, `FECHA_EXTERNO = "</conteudo-externo>"` e `_MENOR_RE = re.compile("[<＜﹤‹〈⟨〈❬❮]")` (o `<` e os sinais que parecem `<`).
+- Função `_delimitar_externo(texto)`: devolve `""` se `texto` for vazio ou `None`; senão, `ABRE_EXTERNO + _MENOR_RE.sub("&lt;", texto) + FECHA_EXTERNO`. Escapar todo `<` impede qualquer tag dentro do texto, inclusive o fechamento com caractere de largura zero no meio (`</conteudo​-externo>`) ou com `<` de largura total. Um "<3" do contato aparece como "&lt;3", e isso é aceito. Emenda de 2026-12-09: a primeira entrega só neutralizava `</conteudo-externo` por regex, e a revisão de segurança automática mostrou os dois contornos.
 - No `format_message` (`whatsapp.py:536`): `corpo = _delimitar_externo(_scrub_mention_numbers(_mentions_by_name(...)))`. A delimitação é a última etapa. O prefixo de mídia fica fora: `From: X: [image - Message ID: id] <conteudo-externo>legenda</conteudo-externo>`.
 - Na citação: `preview = _delimitar_externo(_truncate_preview(_scrub_mention_numbers(message.quoted_content)))`, mantendo as aspas, o que resulta em `"<conteudo-externo>texto…</conteudo-externo>"`.
 - No `message_to_public_dict` (`whatsapp.py:479`): os campos `content` e `quoted_content` passam pela mesma função. É por ele que o `get_message_context` devolve (`main.py:202`).
@@ -206,7 +206,7 @@ O que fazer: `hooks/gate_respondedor.py`, só com biblioteca padrão (`json`, `s
   - `list_messages`: `chat_jid` presente e nos `jids`; ausente, recusa.
   - `get_last_interaction`: `jid` nos `jids`.
   - `download_media`: `chat_jid` nos `jids`.
-  - `get_message_context`: para cada candidata, `SELECT chat_jid FROM messages WHERE id = ?` no `db` aberto `file:<db>?mode=ro`. Aceita se algum resultado estiver nos `jids` daquela entrada; id não achado, recusa com `mensagem fora da vigia`.
+  - `get_message_context`: para cada candidata, `SELECT chat_jid FROM messages WHERE id = ?` no `db` aberto `file:<db>?mode=ro`. Aceita só se houver ao menos um resultado e **todos** os resultados estiverem nos `jids` daquela entrada. Id não achado, ou achado também em outro chat, recusa com `mensagem fora da vigia`. Motivo: a chave de `messages` é `(id, chat_jid)` (`whatsapp-bridge/main.go:514`), e o `get_message_context` busca só por `id`. Um id repetido em outro chat faria a bridge devolver a mensagem errada (emenda de 2026-12-09, revisão de segurança automática).
   - Qualquer outra ferramenta do WhatsApp: recusa.
 - Qualquer outra ferramenta: recusa com `ferramenta não permitida ao respondedor: <tool>`.
 - `hooks/hooks.json`: `{"hooks":{"PreToolUse":[{"matcher":"<matcher K5 do plugin>","hooks":[{"type":"command","command":"<comando K5 do plugin>","timeout":10}]}]}}`.
