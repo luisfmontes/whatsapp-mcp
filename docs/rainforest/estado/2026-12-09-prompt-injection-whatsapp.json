@@ -24,7 +24,7 @@
   "executar": {
     "status": "parcial",
     "catraca_mutacao": "2026-12-09",
-    "tarefas_ok": 10,
+    "tarefas_ok": 9,
     "tarefas": 10,
     "carimbos": [
       {
@@ -82,6 +82,13 @@
         "iteracao": 2,
         "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
         "ts": "2026-12-09T15:15:19.218Z"
+      },
+      {
+        "tarefa": 2,
+        "hash_base": "75a6847",
+        "iteracao": 3,
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
+        "ts": "2026-12-09T15:43:20.530Z"
       }
     ],
     "em": "2026-12-09",
@@ -143,7 +150,15 @@
     "reaberto_por": {
       "estagio": "revisar",
       "data": "2026-12-09"
-    }
+    },
+    "em_voo": [
+      {
+        "agente": "rainforest-mind:executor",
+        "tarefa": "consertos da revisao 2 (9 achados)",
+        "desde": "2026-12-09T13:10:00-03:00",
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
+      }
+    ]
   },
   "revisar": {
     "status": "reprovado",
@@ -316,6 +331,13 @@
       "porque": "no Windows o stderr usa a pagina do console e o harness le UTF-8",
       "estagio": "executar",
       "em": "2026-12-09T14:46:27.778Z"
+    },
+    {
+      "pergunta": "Terceira volta: o nome de arquivo escolhido pelo remetente sai no file_path do download_media sem cerca",
+      "escolha": "Residuo aceito no design (Fora de escopo) e Issue #63 com o conserto em Go",
+      "porque": "caminho nao se cerca sem quebrar; o conserto muda o nome gravado pela bridge e os arquivos antigos; no --auto so o respondedor, preso pelo hook, ve esse caminho",
+      "estagio": "executar",
+      "em": "2026-12-09T16:01:33.785Z"
     }
   ]
 }

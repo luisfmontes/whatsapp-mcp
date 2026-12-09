@@ -31,6 +31,8 @@ Conduzido pela sessão em 2026-12-09. O Luís fechou cada decisão abaixo na con
 - Gmail, Playwright e outros canais de entrada: são outro repositório e outra superfície.
 - O `gate-janelas.cjs` (escrita no `messages.db`): é da sessão inovacao-1d, já corrigido por ela.
 - Nomes de chat e de contato sem delimitador: são curtos, e as `instructions` da D3 os declaram dado.
+- Nome de arquivo escolhido pelo remetente dentro do `file_path` do `download_media` (a bridge grava `<id>_<nome>`): um caminho não se cerca sem quebrar, e o conserto é no Go, mudando o nome gravado. No `--auto` só o respondedor, preso pelo hook ao chat vigiado, vê esse caminho. Resíduo aceito na segunda revisão (2026-12-09); Issue #63.
+- O hook falha aberto se o interpretador sumir **durante** uma vigia já armada: o arme sonda o hook (D11), mas não há sonda a cada despacho. Resíduo aceito; citado no PR.
 - PRs pequenos ao upstream com A e C, um assunto por PR (AGENTS.md): só depois do merge no fork, com o código do upstream conferido.
 
 ## Varredura
