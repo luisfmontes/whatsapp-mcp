@@ -49,6 +49,7 @@ import http.client
 import json
 import os
 import pathlib
+import re
 import sqlite3
 import sys
 import time
@@ -227,12 +228,29 @@ def parse_args(argv=None):
     return p.parse_args(argv)
 
 
+_ID_SEGURO_RE = re.compile(r"[A-Za-z0-9]{1,64}")
+_TIPOS_DA_BRIDGE = frozenset({"audio", "document", "image", "video"})
+
+
+def _id_seguro(id_):
+    """O id vem de quem envia a mensagem e pode carregar texto: só passa o que
+    é alfanumérico e curto; o resto vira 'id-invalido'."""
+    if isinstance(id_, str) and _ID_SEGURO_RE.fullmatch(id_):
+        return id_
+    return "id-invalido"
+
+
 def _tipo_sem_texto(row):
     """Tipo de uma linha de _select_incoming, sem o texto: áudio ainda sem
-    conteúdo vira 'audio-pendente'; o resto, o media_type ou 'texto'."""
+    conteúdo vira 'audio-pendente'; media_type conhecido passa; vazio vira
+    'texto'; qualquer outro valor vira 'outro' (o media_type também vem de fora)."""
     if row[2] == "audio" and (row[3] or "").strip() == "":
         return "audio-pendente"
-    return row[2] or "texto"
+    if not row[2]:
+        return "texto"
+    if row[2] in _TIPOS_DA_BRIDGE:
+        return row[2]
+    return "outro"
 
 
 def run(args, out=None):
@@ -288,7 +306,7 @@ def run(args, out=None):
             last_new = last_activity = time.time()
         if pending and time.time() - last_new >= args.quiet:
             if args.sem_resumo:
-                summary =" | ".join(f"{row[0]}:{_tipo_sem_texto(row)}" for row in pending)
+                summary = " | ".join(f"{_id_seguro(row[0])}:{_tipo_sem_texto(row)}" for row in pending)
             else:
                 summary = " | ".join(
                     (f"[{row[2]}]" if row[2] else "") + (row[3] or "")[:80].replace("\n", " ")
