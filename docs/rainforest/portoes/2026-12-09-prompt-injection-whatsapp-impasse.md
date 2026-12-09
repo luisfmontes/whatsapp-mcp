@@ -24,3 +24,18 @@ A mesma classe (texto ou id escolhido pelo remetente chegando à janela principa
   - 3: o id do aviso passa pelo `_id_exibivel` e o erro não é impresso.
 - D6, opção A: o `send_file` do respondedor envia só da pasta de mídia do chat vigiado; o `WHATSAPP_SEND_FILE_ALLOW` vale para a janela principal, que envia com o ok do dono.
 - A delegação do primeiro contato fica só no P12_DEV.
+
+## Volta 4 (2026-12-09)
+
+A quarta revisão fechou os 4 achados da terceira e não achou furo de segurança novo. Reprovou por 7 achados de manutenção:
+1. duplicata sem teste que a prenda (`_delimitar_externo` e `_id_exibivel` copiados no `conferir_mensagem.py`);
+2. design (D5, D9) e plano (tarefas 4 e 8) descrevendo o mecanismo antigo;
+3. URI do SQLite sem escape no hook (caminho com `#` ou `%` falha fechado sem causa);
+4. sonda do arme aceita exit 2 de script ausente;
+5. nenhum teste com o formato real de timestamp da bridge;
+6. relógio local adiantado faz um envio real contar como "não saiu";
+7. nome de terceiro na varredura do fluxo.
+
+## O que o Luís decidiu (2026-12-09)
+
+"sim libero enquanto vc achar necessario": voltas extras liberadas enquanto a janela principal julgar necessário. Os achados 2 e 7 são documentos do fluxo e foram corrigidos pela janela principal; os outros cinco vão ao executor na quinta volta.

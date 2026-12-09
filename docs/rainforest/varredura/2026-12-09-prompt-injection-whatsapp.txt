@@ -134,7 +134,7 @@ $ cat <dados>/ideias.jsonl
 {"id":"grupo-fiap-sem-rodape-assistente","titulo":"Grupo Tech Challenge FIAP: mensagem vai SEM o rodape do assistente"}
 {"id":"nao-inferir-dono-por-proximidade-no-whatsapp","titulo":"Nao inferir dono de tarefa por proximidade de mensagens no WhatsApp"}
 {"id":"whatsapp-auto-sem-message-standards","titulo":"Resposta automatica no WhatsApp saiu sem rodape e sem a skill message-standards"}
-{"id":"obs-2026-09-30-rodape-auto-rangel","titulo":"Resposta automatica ao Rangel saiu sem rodape"}
+{"id":"obs-2026-09-30-rodape-auto-<contato>","titulo":"Resposta automatica a um contato saiu sem rodape"}
 {"id":"aviso-de-audio-dito-duas-vezes","titulo":"Texto antes do audio repetia o aviso do assistente duas vezes (frase + rodape)"}
 {"id":"obs-2026-10-16-fiap-fluxo-e-rodape","titulo":"Despachei implementacao sem brainstorm/plano e mandei msg no grupo FIAP com rodape"}
 {"id":"contrato-do-roteador-de-skills-sem-token","titulo":"Teste de contrato do roteador: descricao de skill/agente ranqueada contra prompts positivos e negativos com dono, colisao por cosseno, sem token"}
