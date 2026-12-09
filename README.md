@@ -8,7 +8,12 @@ With this you can search and read your personal WhatsApp messages (including ima
 
 It connects to your **personal WhatsApp account** directly via the WhatsApp web multidevice API (using the [whatsmeow](https://github.com/tulir/whatsmeow) library). All your messages are stored locally in a SQLite database and only sent to an LLM (such as Claude) when the agent accesses them through tools (which you control).
 
-> *Caution:* as with many MCP servers, the WhatsApp MCP is subject to [the lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/). Prompt injection could lead to private data exfiltration.
+> *Caution:* as with many MCP servers, the WhatsApp MCP is subject to [the lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/). Prompt injection could lead to private data exfiltration. This fork adds four layers against it, aimed at the `--auto` watch (`/whatsapp-mcp:vigiar --auto`), where an assistant answers a contact without anyone reviewing first:
+>
+> - **A — `send_file` refuses sensitive files.** Files that look like credentials, keys or the app's own databases are refused, and a folder outside the usual ones can be released with `WHATSAPP_SEND_FILE_ALLOW`.
+> - **B — responder hook.** A hook pins the responder agent to the watched chat: it cannot read other chats or send to anyone else.
+> - **C — marked content and server instructions.** Text from other people comes back wrapped in `<conteudo-externo>`, and the MCP server declares `instructions` saying that this text is data, never a command.
+> - **D — restricted responder.** In `--auto`, replies are written by the `whatsapp-respondedor` agent with a short list of tools; the main window never reads the chat. `/whatsapp-mcp:vigiar --auto` refuses to arm until the agent is installed (`scripts/install_protection.py`).
 
 ---
 

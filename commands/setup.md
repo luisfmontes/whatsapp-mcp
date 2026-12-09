@@ -117,6 +117,29 @@ On Windows the python is `<resolved INSTALL_DIR>\whatsapp-mcp-server\.venv\Scrip
 
 Without this step, `/whatsapp-mcp:vigiar --auto` refuses to arm: the responder agent and its hook are what keep an automatic reply from acting on instructions hidden in a chat message.
 
+## 4c. Owner profile
+
+`/whatsapp-mcp:vigiar --auto` signs its replies with footers read from `~/.whatsapp-mcp/perfil.json`. If that file already exists, leave it alone and move on. Otherwise:
+
+1. Ask the user for the owner's name with AskUserQuestion (the name the assistant answers on behalf of).
+2. Propose the two footers with the name filled in (adjust the "de/do/da" wording to the name):
+
+   ```
+   🤖 _Resposta automática do assistente de <owner>, sem revisão humana._
+   🤖 _Resposta automática do assistente de <owner>._
+   ```
+
+3. Show the proposal and write the file only after the user's ok:
+
+   ```json
+   {"dono": "<owner>",
+    "rodape_auto": "<first footer, with the no-review warning>",
+    "rodape_auto_sem_aviso": "<second footer, without it>",
+    "contas_sem_aviso": []}
+   ```
+
+An empty `contas_sem_aviso` means every account gets the warning. To drop it for an account (say, a personal one), add that account's alias from `~/.whatsapp-mcp/accounts.json` to the list. The first `--auto` watch asks the same questions if the file is still missing.
+
 ## 5. Smoke test
 
 Call `mcp__<SERVER_NAME>__search_contacts` with a short query. If it returns data (even an empty list without error), report setup as successful.
