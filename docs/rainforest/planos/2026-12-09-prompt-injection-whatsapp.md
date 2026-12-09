@@ -70,7 +70,7 @@ O `parou_por` é `null`, ou uma frase dizendo por que não respondeu (áudio sem
 
 **K5 — Matcher e comando do hook.**
 - No frontmatter do agente: matcher `"*"`; comando `"<python>" "<claude-dir>/hooks/whatsapp_gate_respondedor.py" --sempre-respondedor`.
-- No `hooks/hooks.json` do plugin: matcher `mcp__.*|Read|Bash|PowerShell|Write|Edit|NotebookEdit|WebFetch|WebSearch|Agent|Glob|Grep`; comando `uv run --no-project python "${CLAUDE_PLUGIN_ROOT}/hooks/gate_respondedor.py"`.
+- No `hooks/hooks.json` do plugin: matcher `mcp__.*|Read|Skill|Bash|PowerShell|Write|Edit|NotebookEdit|WebFetch|WebSearch|Agent|Glob|Grep` (`Skill` entrou na segunda revisão, pela D6 emendada); comando `uv run --no-project python "${CLAUDE_PLUGIN_ROOT}/hooks/gate_respondedor.py"`.
 - A divergência é intencional: no agente, o hook só roda dentro dele e o python é conhecido; no plugin, roda na sessão inteira, e o `uv` é o único interpretador garantido.
 
 **Dados de teste.** Telefone, JID e caminho de pasta pessoal nos testes e neste plano são sempre sintéticos: o JID de teste é montado no código do teste a partir de `"55" + "0" * 11` (um número que não existe), e nunca escrito por extenso num arquivo versionado. Caminho de pasta pessoal aparece como `<home>`.
@@ -85,11 +85,21 @@ A primeira revisão reprovou com 8 achados. O Luís decidiu os três de design (
 - tarefa 7: o passo 4b do setup passa `--servidor`;
 - tarefa 8: o `vigiar.md` confere a delegação antes de reler, lê com `limit` baixo e sem contexto, tira o `--de` sem ler texto, e no arme roda o hook com chamada proibida exigindo exit 2 (D11).
 
+## Emenda da segunda revisão (2026-12-09)
+
+A segunda revisão fechou os 8 achados da primeira e reprovou com 9 novos, nenhum de design. Consertos, nas tarefas donas:
+- tarefa 1: `scripts/conferir_mensagem.py` devolve `id`, `chat_jid`, `sender`, `is_from_me` e `timestamp` de uma mensagem, sem o texto, para a janela principal conferir `enviadas` e o remetente da delegação sem ler o chat (D9); o `transcribe.py` não loga a cauda do stderr do ffmpeg (os metadados do áudio vêm do remetente);
+- tarefa 2: ids e `quoted_message_id` que não casam `[A-Za-z0-9]{1,64}` saem como `id-invalido` no `format_message` e no `message_to_public_dict` (o id é escolhido pelo cliente de quem envia, como na D9), e o `topic` de grupo sai cercado (D3 emendada: todo texto de terceiro);
+- tarefa 4: `Skill` no matcher do `hooks.json` (K5);
+- tarefa 5: as notas de prática das paradas migram para o agente (apontar rotina padrão não é ação destrutiva; decisão de conteúdo com resposta recomendada sai);
+- tarefa 6: `--servidor` repetível;
+- tarefa 8: releitura da delegação com `before=0` e `after=0` e só quando `exige_ok_por_acao` é `true`; sonda do hook do agente de plugin pelo `hooks.json`; `/whatsapp:vigiar` no README e no setup.
+
 ## Tarefas
 
 ### 1. Vigia sem resumo para o --auto [tipo: implementar]
 atende: D9
-arquivos: `scripts/watch_chat.py`, `scripts/test_watch_chat.py`, `whatsapp-mcp-server/transcribe.py`, `whatsapp-mcp-server/test_transcribe.py`
+arquivos: `scripts/watch_chat.py`, `scripts/test_watch_chat.py`, `whatsapp-mcp-server/transcribe.py`, `whatsapp-mcp-server/test_transcribe.py`, `scripts/conferir_mensagem.py`, `scripts/test_conferir_mensagem.py`
 depende de: nenhuma
 busca:
 - catalogo | listar --raiz scripts | estende run de scripts/watch_chat.py:226
