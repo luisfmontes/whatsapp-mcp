@@ -220,7 +220,19 @@ def parse_args(argv=None):
         "--include-unanswered", action="store_true",
         help="first run only: also fire on messages received after the chat's last outgoing message",
     )
+    p.add_argument(
+        "--sem-resumo", action="store_true",
+        help="print only ids and types on NEW MESSAGES lines, never message text (used by --auto)",
+    )
     return p.parse_args(argv)
+
+
+def _tipo_sem_texto(row):
+    """Tipo de uma linha de _select_incoming, sem o texto: áudio ainda sem
+    conteúdo vira 'audio-pendente'; o resto, o media_type ou 'texto'."""
+    if row[2] == "audio" and (row[3] or "").strip() == "":
+        return "audio-pendente"
+    return row[2] or "texto"
 
 
 def run(args, out=None):
@@ -275,10 +287,13 @@ def run(args, out=None):
             seen.update(row[0] for row in fresh)
             last_new = last_activity = time.time()
         if pending and time.time() - last_new >= args.quiet:
-            summary = " | ".join(
-                (f"[{row[2]}]" if row[2] else "") + (row[3] or "")[:80].replace("\n", " ")
-                for row in pending
-            )
+            if args.sem_resumo:
+                summary =" | ".join(f"{row[0]}:{_tipo_sem_texto(row)}" for row in pending)
+            else:
+                summary = " | ".join(
+                    (f"[{row[2]}]" if row[2] else "") + (row[3] or "")[:80].replace("\n", " ")
+                    for row in pending
+                )
             # Persist BEFORE printing: whoever reads the line may act on it
             # (and re-arm/kill this process) right away, so the ids in this
             # burst must already be durable as "seen" by the time the line
