@@ -145,6 +145,55 @@
       "porque": "a protecao grava em ~/.claude, e mudar o ambiente do usuario sem pergunta nem --yes contraria a regra; o --auto recusa o arme e mostra o comando, entao a falta fica visivel",
       "estagio": "executar",
       "em": "2026-12-09T14:20:38.328Z"
+    },
+    {
+      "pergunta": "Tarefa 8: o criterio pede 0 'Luís' no vigiar.md e a secao 5 intocada, mas a secao 5 tinha 'Luís'",
+      "escolha": "Trocar so o nome por 'the owner' na secao 5; a regra de rascunho e ok nao muda",
+      "porque": "o repo e publico e generico (D8); manter o nome na secao 5 deixaria o comando pessoal; a regra, que e o que o 'intocada' protege, segue igual",
+      "estagio": "executar",
+      "em": "2026-12-09T14:32:28.533Z"
+    },
+    {
+      "pergunta": "Tarefa 9: a porta do P12_TESTE do cliente para a delegacao do primeiro contato nao esta em servers.json nem em local-credentials",
+      "escolha": "Gravar so o P12_DEV para esse contato; P12_TESTE fica de fora ate o Luis informar a porta",
+      "porque": "ambiente que nao casa e levado ao dono, entao faltar entrada so estreita a delegacao; chutar porta autorizaria servidor errado",
+      "estagio": "executar",
+      "em": "2026-12-09T14:32:28.800Z"
+    },
+    {
+      "pergunta": "Tarefa 9: dois contatos com o nome da segunda delegacao na conta trabalho (dois numeros)",
+      "escolha": "Delegacao no contato com mensagens recentes e no lid dele",
+      "porque": "e o que tem mensagens recentes sobre a demanda; o outro nao escreve desde 01/11",
+      "estagio": "executar",
+      "em": "2026-12-09T14:32:28.975Z"
+    },
+    {
+      "pergunta": "Tarefa 9: gravar a segunda delegacao sem certeza de qual dos dois numeros e o do contato",
+      "escolha": "Revoga a decisao anterior: a segunda delegacao fica fora do arquivo ate o Luis confirmar o numero",
+      "porque": "ela nao exige ok por acao; no numero errado, um terceiro poderia mandar compilar; faltar entrada so leva o pedido ao dono",
+      "estagio": "executar",
+      "em": "2026-12-09T14:37:53.671Z"
+    },
+    {
+      "pergunta": "Revisao da tarefa 8: o sender gravado e so o numero, e a D7 compara com o JID da entrada",
+      "escolha": "A comparacao corta os dois no primeiro @ e no primeiro :",
+      "porque": "sem isso nenhuma delegacao casaria; a identidade conferida continua a do remetente autenticado (D7)",
+      "estagio": "executar",
+      "em": "2026-12-09T14:38:26.458Z"
+    },
+    {
+      "pergunta": "Revisao da tarefa 8: exige_ok_por_acao nao era lido por ninguem",
+      "escolha": "O respondedor pede confirmacao e so reporta com o ok explicito; a janela principal confere que a mensagem relida e esse ok",
+      "porque": "sem consumo, true e false se comportavam igual, contra a delegacao decidida",
+      "estagio": "executar",
+      "em": "2026-12-09T14:38:26.545Z"
+    },
+    {
+      "pergunta": "Revisao da tarefa 8: conta unica no pacote K3 viraria account=unica e o hook recusaria",
+      "escolha": "O respondedor omite account quando conta e unica",
+      "porque": "a D6 diz que sem accounts.json a entrada tem conta null e a chamada vai sem account",
+      "estagio": "executar",
+      "em": "2026-12-09T14:38:26.659Z"
     }
   ]
 }

@@ -337,7 +337,7 @@ O que escrever, em inglês, no `vigiar.md`:
 
 No `setup.md`, um passo "4c. Owner profile" com o mesmo fluxo do item (c). No `README.md`, a seção de cautela (linha 11) ganha uma lista das quatro camadas: A (`send_file` com recusa e `WHATSAPP_SEND_FILE_ALLOW`), B (hook do respondedor), C (`<conteudo-externo>` e `instructions`), D (respondedor restrito no `--auto`).
 
-pronto quando: com o `vigiar.md` lido de ponta a ponta contra o design, os itens (a) a (g) estão lá. `grep -c "Luís" commands/vigiar.md` devolve `0`. O `git diff origin/main -- commands/vigiar.md` não toca a seção 5. Provado pela leitura cega do `revisar` contra as letras, com esse diff e essa contagem colados.
+pronto quando: com o `vigiar.md` lido de ponta a ponta contra o design, os itens (a) a (g) estão lá. `grep -c "Luís" commands/vigiar.md` devolve `0`. O `git diff origin/main -- commands/vigiar.md` só muda, na seção 5, o nome do dono por "the owner": a regra de rascunho e ok fica igual (emenda de 2026-12-09, registrada com `estado.cjs decidir`). Provado pela leitura cega do `revisar` contra as letras, com esse diff e essa contagem colados.
 
 ### 9. Configuração pessoal do Luís [tipo: configurar]
 atende: D7, D8, D10
@@ -354,7 +354,7 @@ Passos:
 3. Gravar o `delegacoes.json` (K2) com Write.
 
 pronto quando:
-- `node ~/.claude/hooks/gate-whatsapp.cjs --autoteste` termina com `15 casos ok`, e as duas mensagens `oi\n\n<rodape_auto>` e `oi\n\n<rodape_auto_sem_aviso>`, montadas a partir do `perfil.json`, saem `null` do `decidir` do gate com data de dia útil (`GATE_AGORA=2026-12-10T10:00:00-03:00`);
+- `node ~/.claude/hooks/gate-whatsapp.cjs --autoteste` termina com `17 casos ok` (eram 15 quando o plano foi escrito; o gate ganhou dois casos de rodapé), e as duas mensagens `oi\n\n<rodape_auto>` e `oi\n\n<rodape_auto_sem_aviso>`, montadas a partir do `perfil.json`, saem `null` do `decidir` do gate com data de dia útil (`GATE_AGORA=2026-12-10T10:00:00-03:00`);
 - o `delegacoes.json` passa por `python -c` que valida cada entrada contra os campos do K2;
 - `~/.claude/agents/whatsapp-respondedor.md` existe sem `{{`;
 - `cmp hooks/gate_respondedor.py ~/.claude/hooks/whatsapp_gate_respondedor.py` sai 0.

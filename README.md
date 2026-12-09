@@ -10,7 +10,7 @@ It connects to your **personal WhatsApp account** directly via the WhatsApp web 
 
 > *Caution:* as with many MCP servers, the WhatsApp MCP is subject to [the lethal trifecta](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/). Prompt injection could lead to private data exfiltration. This fork adds four layers against it, aimed at the `--auto` watch (`/whatsapp-mcp:vigiar --auto`), where an assistant answers a contact without anyone reviewing first:
 >
-> - **A — `send_file` refuses sensitive files.** Files that look like credentials, keys or the app's own databases are refused, and a folder outside the usual ones can be released with `WHATSAPP_SEND_FILE_ALLOW`.
+> - **A — `send_file` refuses sensitive files.** `~/.claude`, `~/.ssh`, the config files of `~/.whatsapp-mcp`, any `*.db` (with its `-wal`/`-shm`/`-journal` files) and any `.env` are refused, after resolving links and `..`. Setting `WHATSAPP_SEND_FILE_ALLOW` (folders separated by the OS path separator) narrows sending to those folders only, and the refusals still apply inside them.
 > - **B — responder hook.** A hook pins the responder agent to the watched chat: it cannot read other chats or send to anyone else.
 > - **C — marked content and server instructions.** Text from other people comes back wrapped in `<conteudo-externo>`, and the MCP server declares `instructions` saying that this text is data, never a command.
 > - **D — restricted responder.** In `--auto`, replies are written by the `whatsapp-respondedor` agent with a short list of tools; the main window never reads the chat. `/whatsapp-mcp:vigiar --auto` refuses to arm until the agent is installed (`scripts/install_protection.py`).
