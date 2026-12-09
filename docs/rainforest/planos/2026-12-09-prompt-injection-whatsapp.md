@@ -315,7 +315,9 @@ O que fazer:
 - `install.ps1`: `[switch]$Yes` no `param` (linha 15) e o mesmo fluxo depois do `uv sync` (linha 481), com `Read-Host` e o python em `whatsapp-mcp-server\.venv\Scripts\python.exe`. Chamar o python pelo caminho literal com `&`.
 - `commands/setup.md`: novo passo "4b. Install the --auto protection" depois do passo 4, com o mesmo comando e a mesma explicação de recusa.
 
-pronto quando: `grep -n "install_protection.py" install.ps1 install.sh commands/setup.md` mostra ao menos uma ocorrência em cada arquivo; `bash -n install.sh` sai 0; `powershell -NoProfile -Command "$null = [scriptblock]::Create((Get-Content -Raw install.ps1)); 'ok'"` imprime `ok`; e `bash install.sh --yes --help 2>&1 | head -1` não mostra `Unknown flag: --yes`. Os instaladores não são rodados de verdade: eles pareiam o WhatsApp e mexem em serviço.
+pronto quando: `grep -n "install_protection.py" install.ps1 install.sh commands/setup.md` mostra ao menos uma ocorrência em cada arquivo; `bash -n install.sh` sai 0; `powershell -NoProfile -Command "$null = [scriptblock]::Create((Get-Content -Raw install.ps1)); 'ok'"` imprime `ok`; e `grep -n -- "--yes" install.sh` mostra a flag no `case` e na mensagem de uso. Os instaladores não são rodados de verdade: eles pareiam o WhatsApp e mexem em serviço.
+
+Emenda de 2026-12-09, achada pelo executor: no `curl ... | bash`, o stdin não é terminal. Nesse caso, a pergunta lê de `/dev/tty` (`read -r -p "..." answer < /dev/tty`) quando `/dev/tty` existe. Sem terminal nenhum e sem `--yes`, **não instala**: imprime a linha de como instalar depois. A proteção mexe em `~/.claude`, e isso nunca acontece sem pergunta ou `--yes`. O `install.sh` usa `set -u`, então `ASSUME_YES=0` é inicializado antes do `case`. Edição só com a ferramenta Edit: um comando de shell que cita `~` junto de `$(` é barrado pelo gate de worktree.
 
 ### 8. vigiar.md genérico, despacho do respondedor, perfil e delegações [tipo: docs]
 atende: D2, D7, D8, D9, D11

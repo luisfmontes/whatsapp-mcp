@@ -136,6 +136,13 @@
       "porque": "o -wal guarda mensagens recentes; a bridge resolve caminho relativo em outra pasta e abriria um arquivo diferente do conferido",
       "estagio": "executar",
       "em": "2026-12-09T14:15:47.786Z"
+    },
+    {
+      "pergunta": "Tarefa 7: no curl|bash o stdin nao e terminal; o plano dizia 'sem TTY assume sim'",
+      "escolha": "perguntar por /dev/tty quando existir; sem terminal e sem --yes, nao instala e imprime o comando",
+      "porque": "a protecao grava em ~/.claude, e mudar o ambiente do usuario sem pergunta nem --yes contraria a regra; o --auto recusa o arme e mostra o comando, entao a falta fica visivel",
+      "estagio": "executar",
+      "em": "2026-12-09T14:20:38.328Z"
     }
   ]
 }
