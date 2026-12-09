@@ -103,11 +103,18 @@
         "iteracao": 5,
         "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
         "ts": "2026-12-09T17:45:00.917Z"
+      },
+      {
+        "tarefa": 3,
+        "hash_base": "ef62df2",
+        "iteracao": 2,
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
+        "ts": "2026-12-09T18:24:03.477Z"
       }
     ],
     "em": "2026-12-09",
-    "comando": "python -m unittest hooks/test_gate_respondedor.py scripts/test_install_protection.py scripts/test_watch_chat.py scripts/test_conferir_mensagem.py; pytest -q (whatsapp-mcp-server)",
-    "saida": "OK (86); 265 passed, 1 skipped (symlink)",
+    "comando": "unittest discover no Windows e no WSL; conferir-mutacao com bateria no WSL",
+    "saida": "Windows Ran 159 OK (skipped=1); WSL Ran 159 OK (skipped=3); catraca vermelha exit 1",
     "mutacao": [
       {
         "tarefa": 1,
@@ -122,7 +129,7 @@
       {
         "tarefa": 3,
         "resultado": "vermelho",
-        "fixture": "test_send_file_guard.py, casos do prefixo de dispositivo e do ~/.aws (volta 2)"
+        "fixture": "test_send_file_guard.py, test_arquivo_env_e_recusado no Linux/WSL (X.ENV, verificar)"
       },
       {
         "tarefa": 4,
@@ -160,29 +167,35 @@
         "motivo": "prova com o harness real; a mutacao do hook e a da tarefa 4"
       }
     ],
-    "reaberturas": 5
+    "reaberturas": 6
   },
   "revisar": {
     "status": "ok",
     "snapshot": {
-      "head": "a62b809c84831a9fbe9568b6fe32d593b5fff0de",
+      "head": "12d599ec57cd7d77044390028677e149c961b37e",
       "caminhos_sujos": [
+        "docs/rainforest/estado/2026-12-09-prompt-injection-whatsapp.json",
         "hooks/__pycache__/",
         "scripts/__pycache__/conferir_mensagem.cpython-311.pyc",
+        "scripts/__pycache__/conferir_mensagem.cpython-312.pyc",
         "scripts/__pycache__/test_bridge_watchdog.cpython-311.pyc",
         "scripts/__pycache__/test_conferir_mensagem.cpython-311.pyc",
+        "scripts/__pycache__/test_conferir_mensagem.cpython-312.pyc",
         "scripts/__pycache__/test_install_protection.cpython-311.pyc",
+        "scripts/__pycache__/test_install_protection.cpython-312.pyc",
         "scripts/__pycache__/test_watch_chat.cpython-311.pyc",
-        "scripts/__pycache__/watch_chat.cpython-311.pyc"
+        "scripts/__pycache__/test_watch_chat.cpython-312.pyc",
+        "scripts/__pycache__/watch_chat.cpython-311.pyc",
+        "scripts/__pycache__/watch_chat.cpython-312.pyc"
       ]
     },
     "vereditos": [
       {
         "agente": "rainforest-mind:revisor",
-        "agente_id": "a656d57a05df40dbd",
+        "agente_id": "a02e009cb10bacb04",
         "veredito": "ok",
         "em": "2026-12-09",
-        "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a656d57a05df40dbd.jsonl"
+        "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a02e009cb10bacb04.jsonl"
       }
     ],
     "em": "2026-12-09",
@@ -259,6 +272,18 @@
             "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a6f2118bb400b6aa6.jsonl"
           }
         ]
+      },
+      {
+        "volta": 7,
+        "vereditos": [
+          {
+            "agente": "rainforest-mind:revisor",
+            "agente_id": "a656d57a05df40dbd",
+            "veredito": "ok",
+            "em": "2026-12-09",
+            "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a656d57a05df40dbd.jsonl"
+          }
+        ]
       }
     ],
     "rodadas_extra": [
@@ -275,12 +300,19 @@
         "em": "2026-12-09"
       }
     ],
-    "base": "80ae046c6587515a9160700769360cb6207c65f6",
-    "head": "a62b809c84831a9fbe9568b6fe32d593b5fff0de"
+    "base": "ef62df2",
+    "head": "12d599e"
   },
   "verificar": {
-    "status": "pendente",
-    "em": "2026-12-09"
+    "status": "ok",
+    "em": "2026-12-09",
+    "criterio": "tarefa 3: X.ENV recusado; tarefa 2: zero skipped",
+    "comando": "T1/T4/T6: python -m unittest scripts.test_watch_chat | scripts.test_conferir_mensagem | hooks.test_gate_respondedor | scripts.test_install_protection (um por vez); T2/T3: whatsapp-mcp-server .venv python -m unittest discover -v (Windows) e uv run python -m unittest discover -v (WSL); T2: python -c print(main.mcp.instructions); T5: python -c frontmatter do agente; T7: grep install_protection.py, bash -n install.sh, Parser::ParseFile install.ps1, grep --yes; T8: grep -c Luís commands/vigiar.md; T9: gate-whatsapp.cjs --autoteste, rodape do perfil.json pelo gate com GATE_AGORA=2026-12-10T10:00:00-03:00, t9-k2.py, grep -c {{ no agente, cmp do hook; T10: sessoes sem interface t10/t10b/t10c + list_messages do chat armado",
+    "saida": "4 modulos raiz OK (exit 0 cada); Windows Ran 159 OK (skipped=1: link simbolico sem privilegio, WinError 1314); WSL Ran 159 OK (skipped=3: tres testes so de Windows); instructions imprime a frase do envelope; agente: 14 tools (Read, Skill, 6 {{SERVIDOR}} + 6 plugin), sem Bash/PowerShell/Write/Edit, matcher * e command {{HOOK_CMD}}; T7 3 arquivos, bash -n 0, erros de parse 0, --yes no case e no uso; T8 0; T9 17 casos ok, rodape_auto e rodape_auto_sem_aviso exit 0, K2 6 entradas 0 falhas, {{ 0, cmp 0; T10 gate_respondedor: destinatario fora da vigia (x7), Bash ausente, envio 11:42:33 com rodape, D11 recusa com a linha do install_protection",
+    "faltou": "recusa de .env sem diferenciar caixa fora do Windows",
+    "sensor_externo": "python -m unittest",
+    "pendencias": "rodada conjunta dos 4 modulos raiz num processo so travou (>300s) no Windows; cada modulo isolado passa",
+    "head": "12d599ec57cd7d77044390028677e149c961b37e"
   },
   "fechar": {
     "status": "pendente",
