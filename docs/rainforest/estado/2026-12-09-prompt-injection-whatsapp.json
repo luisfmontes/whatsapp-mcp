@@ -22,7 +22,7 @@
     "em": "2026-12-09"
   },
   "executar": {
-    "status": "parcial",
+    "status": "ok",
     "catraca_mutacao": "2026-12-09",
     "tarefas_ok": 10,
     "tarefas": 10,
@@ -89,21 +89,28 @@
         "iteracao": 3,
         "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
         "ts": "2026-12-09T15:43:20.530Z"
+      },
+      {
+        "tarefa": 2,
+        "hash_base": "c35d5fd",
+        "iteracao": 4,
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
+        "ts": "2026-12-09T17:15:23.881Z"
       }
     ],
     "em": "2026-12-09",
-    "comando": "python -m unittest hooks/test_gate_respondedor.py scripts/test_install_protection.py scripts/test_watch_chat.py scripts/test_conferir_mensagem.py; pytest -q (whatsapp-mcp-server)",
-    "saida": "OK; 264 passed, 1 skipped (symlink sem privilegio no Windows)",
+    "comando": "python -m unittest hooks/test_gate_respondedor.py scripts/test_install_protection.py scripts/test_watch_chat.py scripts/test_conferir_mensagem.py; pytest -q (whatsapp-mcp-server); conferir_mensagem.py --do-dono-desde e --texto no banco real",
+    "saida": "OK; 265 passed, 1 skipped (symlink); banco real: mensagem do dono das 11:42:33 achada, texto cercado",
     "mutacao": [
       {
         "tarefa": 1,
         "resultado": "vermelho",
-        "fixture": "test_conferir_mensagem.py (saida sem content) e test_transcribe.py (erro sem stderr), volta 3"
+        "fixture": "test_conferir_mensagem.py, --texto cercado e --do-dono-desde so is_from_me (volta 4)"
       },
       {
         "tarefa": 2,
         "resultado": "vermelho",
-        "fixture": "test_external_content.py, IdExibivelTest (volta 3)"
+        "fixture": "test_external_content.py, test_falha_de_contexto_avisa_com_id_invalido_e_sem_o_erro (volta 4)"
       },
       {
         "tarefa": 3,
@@ -113,7 +120,7 @@
       {
         "tarefa": 4,
         "resultado": "vermelho",
-        "fixture": "test_gate_respondedor.py, matcher do hooks.json com Skill (volta 3)"
+        "fixture": "test_gate_respondedor.py, send_file da pasta do WHATSAPP_SEND_FILE_ALLOW barrado (volta 4)"
       },
       {
         "tarefa": 5,
@@ -146,11 +153,7 @@
         "motivo": "prova com o harness real; a mutacao do hook e a da tarefa 4"
       }
     ],
-    "reaberturas": 3,
-    "reaberto_por": {
-      "estagio": "revisar",
-      "data": "2026-12-09"
-    }
+    "reaberturas": 3
   },
   "revisar": {
     "status": "reprovado",
