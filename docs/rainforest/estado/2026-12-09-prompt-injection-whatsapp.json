@@ -26,21 +26,21 @@
     "catraca_mutacao": "2026-12-09",
     "em_voo": [
       {
-        "agente": "executor-t1",
-        "tarefa": "1 vigia sem resumo",
-        "desde": "2026-12-09T11:04:04-03:00",
+        "agente": "executor-t1b",
+        "tarefa": "1 vigia sem resumo (redespacho)",
+        "desde": "2026-12-09T11:11:51-03:00",
         "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
       },
       {
-        "agente": "executor-t2",
-        "tarefa": "2 delimitadores",
-        "desde": "2026-12-09T11:04:04-03:00",
+        "agente": "executor-t2e-t3",
+        "tarefa": "emenda 2 + tarefa 3",
+        "desde": "2026-12-09T11:11:51-03:00",
         "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
       },
       {
-        "agente": "executor-t4",
-        "tarefa": "4 hook respondedor",
-        "desde": "2026-12-09T11:04:04-03:00",
+        "agente": "executor-t4e-t5",
+        "tarefa": "emenda 4 + tarefa 5",
+        "desde": "2026-12-09T11:11:51-03:00",
         "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
       }
     ],
@@ -67,6 +67,20 @@
         "iteracao": 1,
         "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
         "ts": "2026-12-09T14:04:04.413Z"
+      },
+      {
+        "tarefa": 3,
+        "hash_base": "eef7495",
+        "iteracao": 1,
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
+        "ts": "2026-12-09T14:11:51.216Z"
+      },
+      {
+        "tarefa": 5,
+        "hash_base": "eef7495",
+        "iteracao": 1,
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
+        "ts": "2026-12-09T14:11:51.216Z"
       }
     ],
     "em": "2026-12-09"
@@ -108,6 +122,13 @@
       "porque": "nao ha como o harness bloquear quando o proprio comando nao roda; a lista tools ja tira Bash/Write/Edit do agente e o instalador grava o python absoluto validado na instalacao",
       "estagio": "executar",
       "em": "2026-12-09T14:11:11.678Z"
+    },
+    {
+      "pergunta": "Revisao de seguranca: o id da mensagem vem do remetente e pode carregar texto na linha --sem-resumo",
+      "escolha": "id so passa se casar ^[A-Za-z0-9]{1,64}$, senao vira 'id-invalido'; media_type por lista fixa, senao 'outro'",
+      "porque": "o id de mensagem do WhatsApp e escolhido pelo cliente de quem envia; sem filtro, o --sem-resumo deixaria texto do contato chegar a janela principal",
+      "estagio": "executar",
+      "em": "2026-12-09T14:12:48.728Z"
     }
   ]
 }
