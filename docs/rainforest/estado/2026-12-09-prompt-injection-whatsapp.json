@@ -22,7 +22,7 @@
     "em": "2026-12-09"
   },
   "executar": {
-    "status": "parcial",
+    "status": "ok",
     "catraca_mutacao": "2026-12-09",
     "tarefas_ok": 10,
     "tarefas": 10,
@@ -75,31 +75,38 @@
         "iteracao": 1,
         "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
         "ts": "2026-12-09T14:21:06.748Z"
+      },
+      {
+        "tarefa": 2,
+        "hash_base": "b3d4fb5",
+        "iteracao": 2,
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5",
+        "ts": "2026-12-09T15:15:19.218Z"
       }
     ],
     "em": "2026-12-09",
-    "comando": "python -m unittest hooks/test_gate_respondedor.py scripts/test_install_protection.py scripts/test_watch_chat.py; pytest test_external_content.py test_send_file_guard.py test_reply_mentions.py",
-    "saida": "Ran 58 tests OK; 40 passed, 1 skipped (symlink sem privilegio no Windows)",
+    "comando": "python -m unittest hooks/test_gate_respondedor.py scripts/test_install_protection.py scripts/test_watch_chat.py; pytest -q (whatsapp-mcp-server)",
+    "saida": "OK; 256 passed, 1 skipped (symlink sem privilegio no Windows)",
     "mutacao": [
       {
         "tarefa": 1,
         "resultado": "vermelho",
-        "fixture": "test_watch_chat.py, classe TestSemResumo, caso test_linha_sem_texto_do_contato"
+        "fixture": "test_transcribe.py, caso do log sem texto (volta 2); test_watch_chat.py TestSemResumo"
       },
       {
         "tarefa": 2,
         "resultado": "vermelho",
-        "fixture": "test_external_content.py, caso test_tag_de_fechamento_no_texto_nao_escapa"
+        "fixture": "test_external_content.py, caso do last_message envolvido (volta 2)"
       },
       {
         "tarefa": 3,
         "resultado": "vermelho",
-        "fixture": "test_send_file_guard.py, caso test_credencial_em_dot_claude_e_recusada"
+        "fixture": "test_send_file_guard.py, casos do prefixo de dispositivo e do ~/.aws (volta 2)"
       },
       {
         "tarefa": 4,
         "resultado": "vermelho",
-        "fixture": "test_gate_respondedor.py, caso test_respondedor_enviando_a_terceiro_e_barrado"
+        "fixture": "test_gate_respondedor.py, caso do Skill fora de message-standards (volta 2)"
       },
       {
         "tarefa": 5,
@@ -114,7 +121,7 @@
       {
         "tarefa": 7,
         "resultado": "n/a",
-        "motivo": "instaladores so perguntam e chamam o install_protection, cuja mutacao e a da tarefa 6; parse conferido com Parser::ParseFile e bash -n"
+        "motivo": "instaladores so perguntam e chamam o install_protection, cuja mutacao e a da tarefa 6"
       },
       {
         "tarefa": 8,
@@ -132,10 +139,6 @@
         "motivo": "prova com o harness real; a mutacao do hook e a da tarefa 4"
       }
     ],
-    "reaberto_por": {
-      "estagio": "revisar",
-      "data": "2026-12-09"
-    },
     "reaberturas": 1
   },
   "revisar": {
