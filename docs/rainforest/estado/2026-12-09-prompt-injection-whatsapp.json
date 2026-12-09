@@ -1,0 +1,26 @@
+{
+  "slug": "2026-12-09-prompt-injection-whatsapp",
+  "titulo": "Defesa contra prompt injection no WhatsApp (--auto restrito, send_file, delimitadores)",
+  "criado_em": "2026-12-09",
+  "arqueologia": {
+    "status": "pendente"
+  },
+  "design": {
+    "status": "pendente"
+  },
+  "plano": {
+    "status": "pendente"
+  },
+  "executar": {
+    "status": "pendente"
+  },
+  "revisar": {
+    "status": "pendente"
+  },
+  "verificar": {
+    "status": "pendente"
+  },
+  "fechar": {
+    "status": "pendente"
+  }
+}
