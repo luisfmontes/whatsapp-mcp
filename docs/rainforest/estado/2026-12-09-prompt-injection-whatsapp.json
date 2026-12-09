@@ -22,7 +22,7 @@
     "em": "2026-12-09"
   },
   "executar": {
-    "status": "ok",
+    "status": "parcial",
     "catraca_mutacao": "2026-12-09",
     "tarefas_ok": 10,
     "tarefas": 10,
@@ -163,9 +163,9 @@
     "reaberturas": 5
   },
   "revisar": {
-    "status": "reprovado",
+    "status": "pendente",
     "snapshot": {
-      "head": "86e6fb7df82d5fd01fadf3e46ff52c011516895f",
+      "head": "444438462885e44427e86798e7a5ebe910fa95be",
       "caminhos_sujos": [
         "hooks/__pycache__/",
         "scripts/__pycache__/conferir_mensagem.cpython-311.pyc",
@@ -179,23 +179,14 @@
     "vereditos": [
       {
         "agente": "rainforest-mind:revisor",
-        "agente_id": "ad08b2d242e7c69bc",
-        "veredito": "reprovado",
+        "agente_id": "a6f2118bb400b6aa6",
+        "veredito": "ok",
         "em": "2026-12-09",
-        "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-ad08b2d242e7c69bc.jsonl"
-      }
-    ],
-    "em_voo": [
-      {
-        "agente": "rainforest-mind:revisor",
-        "tarefa": "revisao volta 5, diff 80ae046...86e6fb7",
-        "desde": "2026-12-09T15:20:00-03:00",
-        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
+        "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a6f2118bb400b6aa6.jsonl"
       }
     ],
     "em": "2026-12-09",
-    "achados": 3,
-    "tentativas": 5,
+    "achados": 0,
     "voltas": [
       {
         "volta": 1,
@@ -244,6 +235,18 @@
             "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a4af52b50d6193da8.jsonl"
           }
         ]
+      },
+      {
+        "volta": 5,
+        "vereditos": [
+          {
+            "agente": "rainforest-mind:revisor",
+            "agente_id": "ad08b2d242e7c69bc",
+            "veredito": "reprovado",
+            "em": "2026-12-09",
+            "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-ad08b2d242e7c69bc.jsonl"
+          }
+        ]
       }
     ],
     "rodadas_extra": [
@@ -260,13 +263,16 @@
         "em": "2026-12-09"
       }
     ],
-    "liberado_em": "2026-12-09"
+    "base": "80ae046c6587515a9160700769360cb6207c65f6",
+    "head": "444438462885e44427e86798e7a5ebe910fa95be"
   },
   "verificar": {
-    "status": "pendente"
+    "status": "pendente",
+    "em": "2026-12-09"
   },
   "fechar": {
-    "status": "pendente"
+    "status": "pendente",
+    "em": "2026-12-09"
   },
   "decididos": [
     {
@@ -394,6 +400,13 @@
       "porque": "caminho nao se cerca sem quebrar; o conserto muda o nome gravado pela bridge e os arquivos antigos; no --auto so o respondedor, preso pelo hook, ve esse caminho",
       "estagio": "executar",
       "em": "2026-12-09T16:01:33.785Z"
+    }
+  ],
+  "reaberturas": [
+    {
+      "em": "2026-12-09",
+      "de": "revisar",
+      "motivo": "revisao 6 aprovou com 3 achados [baixa] de documentacao: enviadas vazio nao confere; ids extras e compactacao no conjunto de contados; regra de rodape do README contra a D8"
     }
   ]
 }
