@@ -1017,7 +1017,8 @@ def _caminho_recusado(media_path) -> Optional[str]:
         return "send_file recusado: configuração do whatsapp-mcp"
     if re.search(r"\.db(-wal|-shm|-journal)?$", nome, re.IGNORECASE):
         return "send_file recusado: banco de dados (.db) pode conter sessão e mensagens"
-    if nome == ".env" or nome.endswith(".env"):
+    # lower(): o normcase só baixa a caixa no Windows; X.ENV no Linux também é segredo.
+    if nome.lower() == ".env" or nome.lower().endswith(".env"):
         return "send_file recusado: arquivo .env guarda segredos"
     liberados = [
         norm(d)
