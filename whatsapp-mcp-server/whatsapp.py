@@ -964,7 +964,7 @@ def _caminho_recusado(media_path) -> Optional[str]:
         and nome in ("accounts.json", "perfil.json", "vigias-auto.json")
     ):
         return "send_file recusado: configuração do whatsapp-mcp"
-    if nome.endswith(".db"):
+    if re.search(r"\.db(-wal|-shm|-journal)?$", nome, re.IGNORECASE):
         return "send_file recusado: banco de dados (.db) pode conter sessão e mensagens"
     if nome == ".env" or nome.endswith(".env"):
         return "send_file recusado: arquivo .env guarda segredos"
@@ -1014,7 +1014,7 @@ def send_file(
         url = f"{base_url}/send"
         payload = {
             "recipient": recipient,
-            "media_path": media_path
+            "media_path": os.path.realpath(media_path)
         }
         if quoted_message_id:
             payload["quoted_message_id"] = quoted_message_id

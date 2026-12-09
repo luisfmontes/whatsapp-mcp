@@ -161,6 +161,27 @@ class SendFileGuardTest(unittest.TestCase):
         with mock.patch.dict(os.environ, {"HOME": outra, "USERPROFILE": outra}):
             self.assertRecusado(cred, M_CLAUDE)
 
+    def test_wal_do_sqlite_e_recusado(self):
+        # Os auxiliares do SQLite guardam as mensagens recentes. Nomes montados por concatenacao.
+        self.assertRecusado(self._arquivo("x" + ".db" + "-wal"), M_DB)
+        self.assertRecusado(self._arquivo("x" + ".db" + "-shm"), M_DB)
+        self.assertRecusado(self._arquivo("x" + ".DB" + "-JOURNAL"), M_DB)
+
+    def test_bridge_recebe_caminho_resolvido(self):
+        self._arquivo("sub", "a.pdf")
+        antes = os.getcwd()
+        os.chdir(self.tmp)
+        self.addCleanup(os.chdir, antes)
+        self.post.reset_mock()
+        ok, msg = whatsapp.send_file(
+            "000000000000@s.whatsapp.net", "sub/a.pdf", account="conta-teste"
+        )
+        self.assertTrue(ok, msg)
+        payload = self.post.call_args.kwargs["json"]
+        esperado = os.path.realpath(os.path.join(self.tmp, "sub", "a.pdf"))
+        self.assertEqual(payload["media_path"], esperado)
+        self.assertTrue(os.path.isabs(payload["media_path"]))
+
 
 if __name__ == "__main__":
     unittest.main()
