@@ -42,7 +42,7 @@ def _msg(**kw):
         content="corpo da mensagem",
         is_from_me=False,
         chat_jid="grupo-teste@g.us",
-        id="MSG-1",
+        id="MSG1",
         chat_name="Grupo",
         media_type=None,
     )

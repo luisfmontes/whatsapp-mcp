@@ -7,6 +7,7 @@ from typing import Optional, List, Tuple, Dict, Any
 from urllib.parse import urlparse, urlunparse
 import os
 import os.path
+from pathlib import Path
 import requests
 import json
 import audio
@@ -264,7 +265,8 @@ def _chat_from_dict(d: dict, account: Optional[str] = None) -> Chat:
         # tool mais usada do servidor: sem esta limpeza, basta a última
         # mensagem do chat ser uma menção para o número do mencionado sair
         # daqui. A D3 não distingue por qual tool o número escapa.
-        last_message=_scrub_mention_numbers(d.get("last_message")),
+        last_message=_delimitar_externo(_scrub_mention_numbers(d.get("last_message")))
+        if d.get("last_message") is not None else None,
         last_sender_name=_display_name(d.get("last_sender"), account) if d.get("last_sender") else None,
         last_is_from_me=d.get("last_is_from_me"),
     )
@@ -465,6 +467,39 @@ def _mentions_by_name(text: str, mentions: List[str], account: Optional[str] = N
     return text
 
 
+ABRE_EXTERNO = "<conteudo-externo>"
+FECHA_EXTERNO = "</conteudo-externo>"
+_MENOR_RE = re.compile("[<＜﹤‹〈⟨〈❬❮]")
+
+
+def _delimitar_externo(texto):
+    """Cerca texto escrito por terceiro com <conteudo-externo>...</conteudo-externo>.
+
+    Todo "<" (e os sinais que parecem "<") vira "&lt;", então nenhuma tag cabe
+    dentro do texto, nem um fechamento com caractere de largura zero no meio.
+    O texto inteiro fica dentro de um único par.
+    Vazio ou None sai como "" (sem par vazio).
+    """
+    if not texto:
+        return ""
+    return ABRE_EXTERNO + _MENOR_RE.sub("&lt;", texto) + FECHA_EXTERNO
+
+
+_ID_EXIBIVEL_RE = re.compile(r"[A-Za-z0-9]{1,64}")
+
+
+def _id_exibivel(id_):
+    """O id da mensagem (e o da citada) é escolhido pelo cliente de quem envia
+    e pode carregar texto. Só sai o que é alfanumérico e curto; o resto vira
+    "id-invalido". Id ausente (None ou vazio) continua ausente.
+    """
+    if id_ is None or id_ == "":
+        return id_
+    if isinstance(id_, str) and _ID_EXIBIVEL_RE.fullmatch(id_):
+        return id_
+    return "id-invalido"
+
+
 def _truncate_preview(text: str, limit: int = 80) -> str:
     """Truncate a quoted-message preview to `limit` chars, appending an
     ellipsis when it was actually cut. Empty/None input yields "".
@@ -515,20 +550,20 @@ def message_to_public_dict(message: Message, account: Optional[str] = None) -> D
         sender_name, falha_do_nome = _display_name_ou_falha(message.sender, account)
 
     return {
-        "id": message.id,
+        "id": _id_exibivel(message.id),
         "timestamp": message.timestamp.isoformat() if message.timestamp else None,
         "sender_name": sender_name,
         **({"sender_name_error": falha_do_nome} if falha_do_nome else {}),
         "chat_jid": message.chat_jid,
         "chat_name": _nome_visivel(message.chat_name),
-        "content": _scrub_mention_numbers(
+        "content": _delimitar_externo(_scrub_mention_numbers(
             _mentions_by_name(message.content, message.mentions, account)
-        ),
+        )),
         "is_from_me": message.is_from_me,
         "media_type": message.media_type,
-        "quoted_message_id": message.quoted_message_id,
+        "quoted_message_id": _id_exibivel(message.quoted_message_id),
         "quoted_sender_name": _display_name(message.quoted_sender, account) if message.quoted_message_id else None,
-        "quoted_content": _scrub_mention_numbers(message.quoted_content),
+        "quoted_content": _delimitar_externo(_scrub_mention_numbers(message.quoted_content)),
         "mentions": [_display_name(j, account) for j in (message.mentions or [])],
     }
 
@@ -551,7 +586,7 @@ def format_message(message: Message, show_chat_info: bool = True, account: Optio
         # dígitos (verificação do critério 7, 2026-09-12). O `Message ID` fica:
         # é opaco, e é o que `download_media` precisa junto do `chat_jid` que
         # quem chama já tem — foi ele que pediu a listagem deste chat.
-        content_prefix = f"[{message.media_type} - Message ID: {message.id}] "
+        content_prefix = f"[{message.media_type} - Message ID: {_id_exibivel(message.id)}] "
 
     try:
         # `get_sender_name` devolve o PROPRIO identificador quando nao acha
@@ -568,9 +603,9 @@ def format_message(message: Message, show_chat_info: bool = True, account: Optio
             sender_name, falha_do_nome = _display_name_ou_falha(message.sender, account)
         if falha_do_nome:
             sender_name = f"{sender_name} [name lookup failed: {falha_do_nome}]"
-        corpo = _scrub_mention_numbers(
+        corpo = _delimitar_externo(_scrub_mention_numbers(
             _mentions_by_name(message.content, message.mentions, account)
-        )
+        ))
         output += f"From: {sender_name}: {content_prefix}{corpo}\n"
     except Exception as e:
         # Surface the failure instead of silently dropping the rest of the
@@ -585,8 +620,8 @@ def format_message(message: Message, show_chat_info: bool = True, account: Optio
     # _display_name absorbs the failure and answers with a neutral marker.
     if message.quoted_message_id:
         quoted_name = _display_name(message.quoted_sender, account)
-        preview = _truncate_preview(_scrub_mention_numbers(message.quoted_content))
-        output += f'    ↳ reply to {quoted_name} [{message.quoted_message_id}]: "{preview}"\n'
+        preview = _delimitar_externo(_truncate_preview(_scrub_mention_numbers(message.quoted_content)))
+        output += f'    ↳ reply to {quoted_name} [{_id_exibivel(message.quoted_message_id)}]: "{preview}"\n'
 
     if message.mentions:
         names = [_display_name(jid, account) for jid in message.mentions]
@@ -670,7 +705,7 @@ def list_messages(
                 # surface it in the response text instead of only a stdout print
                 # (this server runs over stdio, where stdout is the JSON-RPC channel,
                 # not a readable log).
-                context_failures.append(f"{msg.id} ({e})")
+                context_failures.append(f"{_id_exibivel(msg.id)} ({type(e).__name__})")
                 messages_with_context.append(msg)
 
         output = format_messages_list(messages_with_context, show_chat_info=True, account=account)
@@ -785,13 +820,16 @@ def search_contacts(query: str, account: Optional[str] = None) -> List[Contact]:
     ]
 
 
-def get_contact_chats(jid: str, limit: int = 20, page: int = 0, account: Optional[str] = None) -> List[Chat]:
+def get_contact_chats(jid: str, limit: int = 20, page: int = 0, account: Optional[str] = None,
+                      include_last_message: bool = True) -> List[Chat]:
     """Get all chats involving the contact.
 
     Args:
         jid: The contact's JID to search for
         limit: Maximum number of chats to return (default 20)
         page: Page number for pagination (default 0)
+        include_last_message: False drops each chat's last message, so a caller
+            that only needs the chat addresses never receives third-party text
     """
     # D12: If account is explicitly provided, verify its bridge is online
     if account is not None:
@@ -807,7 +845,13 @@ def get_contact_chats(jid: str, limit: int = 20, page: int = 0, account: Optiona
     if result is None:
         return []
 
-    return [_chat_from_dict(c, account) for c in result.get("chats", [])]
+    chats = [_chat_from_dict(c, account) for c in result.get("chats", [])]
+    if not include_last_message:
+        for c in chats:
+            c.last_message = None
+            c.last_sender_name = None
+            c.last_is_from_me = None
+    return chats
 
 
 def get_last_interaction(jid: str, account: Optional[str] = None) -> str:
@@ -916,6 +960,88 @@ def send_message(
     except Exception as e:
         return False, f"Unexpected error: {str(e)}"
 
+def _dentro_de(alvo, base, se_incomparavel=False):
+    """True se `alvo` esta em `base` ou dentro dela. Ambos ja normalizados.
+
+    `se_incomparavel` e o que sai quando o SO nao consegue comparar os dois
+    caminhos (prefixo de dispositivo, UNC, unidades diferentes: `commonpath`
+    levanta ValueError). Nas regras de RECUSA o chamador passa True (falha
+    fechada: o que nao se compara nao se envia); na lista de liberacao fica
+    False (o que nao se compara nao esta liberado).
+
+    Unidades diferentes (D: contra C:) nao sao incomparaveis: o `realpath` ja
+    resolveu link e junction, entao o alvo esta fora da base. Sem isso, todo
+    arquivo fora da unidade da casa caia na recusa. Unidade UNC (casa num
+    compartilhamento, ou `\\\\localhost\\c$`) pode ser outro nome da mesma
+    unidade local: ai vale `se_incomparavel`.
+    """
+    unidade_alvo = os.path.splitdrive(alvo)[0]
+    unidade_base = os.path.splitdrive(base)[0]
+    if unidade_alvo != unidade_base:
+        if unidade_alvo.startswith("\\\\") or unidade_base.startswith("\\\\"):
+            return se_incomparavel
+        return False
+    try:
+        return os.path.commonpath([alvo, base]) == base
+    except ValueError:
+        return se_incomparavel
+
+
+def _caminho_recusado(media_path) -> Optional[str]:
+    """Motivo para o `send_file` recusar `media_path`, ou None se pode enviar.
+
+    Le a casa do usuario e WHATSAPP_SEND_FILE_ALLOW a cada chamada, nunca no import.
+    """
+    def norm(p):
+        return os.path.normcase(os.path.realpath(p))
+
+    casa = Path.home()
+    alvo = norm(media_path)
+    nome = os.path.basename(alvo)
+
+    # Prefixo de dispositivo (barra invertida dupla + "?", "//?/", "//./") ou UNC:
+    # o `realpath` o mantem e o `commonpath` nao o compara com a unidade comum.
+    # Sem comparacao nao ha como afirmar que o alvo esta fora das pastas
+    # protegidas, entao recusa.
+    bruto = os.fspath(media_path).replace("/", "\\")
+    if alvo.startswith("\\\\") or bruto.startswith("\\\\"):
+        return "send_file recusado: caminho com prefixo de dispositivo ou UNC não pode ser comparado com as pastas protegidas"
+
+    def dentro(base):
+        return _dentro_de(alvo, norm(base), se_incomparavel=True)
+
+    if dentro(casa / ".claude"):
+        return "send_file recusado: ~/.claude guarda credenciais e configuração"
+    if dentro(casa / ".ssh"):
+        return "send_file recusado: ~/.ssh guarda chaves"
+    if dentro(casa / ".aws"):
+        return "send_file recusado: ~/.aws guarda credenciais de nuvem"
+    if alvo in (
+        norm(casa / ".claude.json"),
+        norm(casa / ".git-credentials"),
+        norm(casa / ".npmrc"),
+    ):
+        return "send_file recusado: credencial pessoal (~/.claude.json, ~/.git-credentials ou ~/.npmrc)"
+    if (
+        os.path.dirname(alvo) == norm(casa / ".whatsapp-mcp")
+        and nome in ("accounts.json", "perfil.json", "vigias-auto.json")
+    ):
+        return "send_file recusado: configuração do whatsapp-mcp"
+    if re.search(r"\.db(-wal|-shm|-journal)?$", nome, re.IGNORECASE):
+        return "send_file recusado: banco de dados (.db) pode conter sessão e mensagens"
+    # lower(): o normcase só baixa a caixa no Windows; X.ENV no Linux também é segredo.
+    if nome.lower() == ".env" or nome.lower().endswith(".env"):
+        return "send_file recusado: arquivo .env guarda segredos"
+    liberados = [
+        norm(d)
+        for d in os.environ.get("WHATSAPP_SEND_FILE_ALLOW", "").split(os.pathsep)
+        if d
+    ]
+    if liberados and not any(_dentro_de(alvo, d) for d in liberados):
+        return "send_file recusado: fora de WHATSAPP_SEND_FILE_ALLOW"
+    return None
+
+
 def send_file(
     recipient: str,
     media_path: str,
@@ -942,13 +1068,17 @@ def send_file(
         if not media_path:
             return False, "Media path must be provided"
 
+        motivo = _caminho_recusado(media_path)
+        if motivo:
+            return False, motivo
+
         if not os.path.isfile(media_path):
             return False, f"Media file not found: {media_path}"
 
         url = f"{base_url}/send"
         payload = {
             "recipient": recipient,
-            "media_path": media_path
+            "media_path": os.path.realpath(media_path)
         }
         if quoted_message_id:
             payload["quoted_message_id"] = quoted_message_id
@@ -1110,6 +1240,11 @@ def get_deleted_message(message_id: str, chat_jid: str, download: bool = False, 
 
         if response.status_code == 200:
             result = response.json()
+            # Texto escrito por terceiro (o que ele apagou ou o que havia antes
+            # da edicao): sai cercado, como em toda superficie de leitura (D3).
+            for campo in ("content", "previous_content"):
+                if result.get(campo) is not None:
+                    result[campo] = _delimitar_externo(result[campo])
             return result, "OK"
         elif response.status_code == 401:
             reason = (
@@ -1254,7 +1389,7 @@ def get_group_info(jid: str, account: Optional[str] = None) -> Tuple[bool, str, 
         info = {
             "name": result.get("name", ""),
             "participants": result.get("participants", []),
-            "topic": result.get("topic", ""),
+            "topic": _delimitar_externo(result.get("topic", "")),
             "is_locked": bool(result.get("is_locked", False)),
             "is_announce": bool(result.get("is_announce", False)),
         }
@@ -1556,7 +1691,7 @@ def get_group_invite_info(link: str, account: Optional[str] = None) -> Tuple[boo
         info = {
             "jid": result.get("jid", ""),
             "name": result.get("name", ""),
-            "topic": result.get("topic", ""),
+            "topic": _delimitar_externo(result.get("topic", "")),
             "participants": result.get("participants", []),
         }
         return True, result.get("message", "Unknown response"), info
@@ -1671,10 +1806,17 @@ def get_user_info(jids: List[str], account: Optional[str] = None) -> Tuple[bool,
             result = response.json()
         except json.JSONDecodeError:
             return False, f"Error parsing response: {response.text}", []
+        # `status` é o recado ("about") que a própria pessoa escreve: texto de
+        # terceiro, então sai cercado como todo o resto.
+        resultados = [
+            {**r, "status": _delimitar_externo(r["status"])}
+            if isinstance(r, dict) and isinstance(r.get("status"), str) else r
+            for r in result.get("results", [])
+        ]
         return (
             bool(result.get("success", False)),
             result.get("message", "Unknown response"),
-            result.get("results", []),
+            resultados,
         )
     except requests.RequestException as e:
         return False, f"Request error: {str(e)}", []
@@ -1815,9 +1957,15 @@ def get_poll_results(chat_jid: str, poll_id: str, account: Optional[str] = None)
             return False, f"Error parsing response: {response.text}", None
         if not result.get("success", False):
             return False, result.get("message", "Unknown response"), None
+        # Pergunta e opcoes sao texto de quem criou a enquete (terceiro): cercadas (D3).
+        opcoes = [
+            {**o, "option": _delimitar_externo(o.get("option"))}
+            if isinstance(o, dict) and o.get("option") is not None else o
+            for o in (result.get("results") or [])
+        ]
         results = {
-            "question": result.get("question", ""),
-            "results": result.get("results", []),
+            "question": _delimitar_externo(result.get("question", "")),
+            "results": opcoes,
             "total_voters": result.get("total_voters", 0),
             "unresolved_votes": result.get("unresolved_votes", 0),
         }

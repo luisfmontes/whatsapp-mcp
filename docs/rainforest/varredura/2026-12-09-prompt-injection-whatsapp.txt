@@ -1,0 +1,145 @@
+Data: 2026-12-09
+Termos: injection, send_file, respondedor, delegacao, rodape, dono, lethal trifecta
+
+$ gh issue list --state all --search "injection" --limit 200 --json number,title,state
+[]
+
+
+$ gh issue list --state all --search "send_file" --limit 200 --json number,title,state
+[{"number":55,"state":"OPEN","title":"send_file: .csv chega como .csv.xls (MIME do registro do Windows)"},{"number":35,"state":"CLOSED","title":"vigiar: carregar message-standards antes de enviar, áudio pelo whisper local e histórico antes de interpretar"}]
+
+
+$ gh issue list --state all --search "respondedor" --limit 200 --json number,title,state
+[]
+
+
+$ gh issue list --state all --search "delegacao" --limit 200 --json number,title,state
+[]
+
+
+$ gh issue list --state all --search "rodape" --limit 200 --json number,title,state
+[{"number":35,"state":"CLOSED","title":"vigiar: carregar message-standards antes de enviar, áudio pelo whisper local e histórico antes de interpretar"},{"number":52,"state":"CLOSED","title":"vigiar --auto: assistente para e pede ok fora das excecoes da secao 6"}]
+
+
+$ gh issue list --state all --search "dono" --limit 200 --json number,title,state
+[{"number":40,"state":"CLOSED","title":"Mensagem que não chega ao store não tem recuperação: requestHistorySync existe mas não tem endpoint nem ferramenta MCP"}]
+
+
+$ gh issue list --state all --search "lethal trifecta" --limit 200 --json number,title,state
+[]
+
+
+$ gh pr list --state all --search "injection" --limit 200 --json number,title,state
+[]
+
+
+$ gh pr list --state all --search "send_file" --limit 200 --json number,title,state
+[{"number":39,"state":"MERGED","title":"docs(vigiar): padrão de mensagens, áudio e histórico"},{"number":19,"state":"MERGED","title":"feat: responder citando mensagem e mencionar pessoas por nome"},{"number":2,"state":"MERGED","title":"fix(bridge): persistir envios de mídia em messages.db"}]
+
+
+$ gh pr list --state all --search "respondedor" --limit 200 --json number,title,state
+[]
+
+
+$ gh pr list --state all --search "delegacao" --limit 200 --json number,title,state
+[]
+
+
+$ gh pr list --state all --search "rodape" --limit 200 --json number,title,state
+[{"number":62,"state":"MERGED","title":"Estado: fechar ok da rodape-auto (PR #61 mergeado)"},{"number":61,"state":"MERGED","title":"vigiar --auto: rodapé segue a conta, com --com-aviso/--sem-aviso"},{"number":39,"state":"MERGED","title":"docs(vigiar): padrão de mensagens, áudio e histórico"}]
+
+
+$ gh pr list --state all --search "dono" --limit 200 --json number,title,state
+[{"number":17,"state":"MERGED","title":"security: tirar do fork o numero real de terceiro e fechar a cegueira da trava"},{"number":50,"state":"MERGED","title":"fix(windows): watchdog supervisiona a partida do launcher (#48)"},{"number":16,"state":"MERGED","title":"docs(agents): status real dos PRs no upstream"},{"number":13,"state":"MERGED","title":"fix: numero real no repo publico, e as tres pontas que a colheita da multiconta deixou abertas"},{"number":4,"state":"MERGED","title":"feat: gaps whatsmeow #10, #12 e #13 — info de usuário, convite e administração de grupo"},{"number":6,"state":"MERGED","title":"feat: enquete — criar, votar e apurar (gap whatsmeow #11, fecha a colheita)"},{"number":7,"state":"MERGED","title":"feat: /api/status e watchdog de reconexao (fatia b da colheita)"}]
+
+
+$ gh pr list --state all --search "lethal trifecta" --limit 200 --json number,title,state
+[]
+
+
+$ git ls-remote --heads origin | grep -F "injection"
+(vazio)
+
+$ git ls-remote --heads origin | grep -F "send_file"
+(vazio)
+
+$ git ls-remote --heads origin | grep -F "respondedor"
+(vazio)
+
+$ git ls-remote --heads origin | grep -F "delegacao"
+(vazio)
+
+$ git ls-remote --heads origin | grep -F "rodape"
+2c8ffccff9bb8b4c011152c86952f445d9e38958	refs/heads/estado/rodape-auto-fechar
+aba7d3cd6eed7a972f8470bbe5738493ebfe2997	refs/heads/fluxo/rodape-auto
+
+$ git ls-remote --heads origin | grep -F "dono"
+(vazio)
+
+$ git ls-remote --heads origin | grep -F "lethal trifecta"
+(vazio)
+
+$ git log --all --grep="injection" --oneline
+(vazio)
+
+$ git log --all --grep="send_file" --oneline
+792a637 fix: transcription sweep retires audio only on CDN media-gone; persist outgoing media; real download errors; per-chat indexes (#14)
+82bc68a fix(mcp): time out the bridge calls that could block forever (#65)
+64e665f docs(vigiar): padrão, áudio e histórico
+0506eeb fix(mencao): fronteira de nome, superficie de leitura e send_file honesto
+5ead104 fix(mencao): fronteira de nome, superficie de leitura e send_file honesto
+9da5798 feat(read): superficie de leitura de citacao e mencao (T7)
+7798af0 feat(read): superficie de leitura de citacao e mencao (T7)
+1666e91 fix(bridge): persist outgoing media in messages.db
+f03e752 feat: implement D2 write operation guard for multiconta routing
+d19f121 fix(bridge): persistir envios de mídia em messages.db
+92e3d5e added send_file and send_audio_message
+26961cd added send_file and send_audio_message
+
+$ git log --all --grep="respondedor" --oneline
+(vazio)
+
+$ git log --all --grep="delegacao" --oneline
+(vazio)
+
+$ git log --all --grep="rodape" --oneline
+80ae046 Estado: fechar ok da rodape-auto (PR #61 mergeado) (#62)
+2c8ffcc Estado: fechar ok da rodape-auto (PR #61 mergeado)
+9fa59a4 vigiar --auto: rodapé segue a conta, com --com-aviso/--sem-aviso (#61)
+aba7d3c Estado: revisar e verificar ok da rodape-auto
+f60e4d7 Estado: executar ok da rodape-auto
+9d3412a vigiar --auto: rodape segue a conta, com --com-aviso/--sem-aviso
+
+$ git log --all --grep="dono" --oneline
+2012156 security: tirar do fork o numero real de terceiro e fechar a cegueira da trava
+298dbfd fix(windows): watchdog supervisiona a partida do launcher (#48)
+2eb2f46 feat: soft delete - mensagem apagada fica no banco e pode ser consultada (PR #27)
+652ae67 feat(bridge): soft delete guarda conteudo apagado/editado (D1-D4)
+6d7dac9 fix(mencao): a mesma regua de nome nos dois lados da substituicao
+942cd89 feat(bridge): extrair ContextInfo recebido e enviar citando mensagem (T3/T4)
+8fb24a0 feat(bridge): extrair ContextInfo recebido e enviar citando mensagem (T3/T4)
+11f0d08 docs(agents): status real dos PRs no upstream
+d5fcf48 security: redigir o numero de telefone real que estava no repo publico
+c6d1cdb fix(004): fechar leitura de locked/announce e documentar o que o smoke achou
+f0f201c docs(004): roteiro de smoke em grupo descartavel para os 7 endpoints novos
+
+$ git log --all --grep="lethal trifecta" --oneline
+(vazio)
+
+$ cat <dados>/ideias.jsonl
+{"id":"sol-foreman-delegacao-verificada","titulo":"sol-foreman: a delegacao verificada escrita por outra pessoa, e a licao de que estrela nao preve acoplamento"}
+{"id":"ao-publicar-so-issue-e-pr-e-a-main-protegida","titulo":"Publicar so abre a porta para Issue e PR — mas a main tambem precisa ser protegida do proprio dono"}
+{"id":"ci-achou-defeito-que-bateria-verde-escondia","titulo":"Bateria verde na maquina do dono escondia dois defeitos de produto — quem achou foi o CI num SO diferente"}
+{"id":"proveniencia-de-decisao-entre-sessoes","titulo":"Escrevi para outra sessao que o dono tinha decidido, quando quem decidiu fui eu - e no mesmo dia a outra sessao fez o mesmo comigo"}
+{"id":"grupo-fiap-sem-rodape-assistente","titulo":"Grupo Tech Challenge FIAP: mensagem vai SEM o rodape do assistente"}
+{"id":"nao-inferir-dono-por-proximidade-no-whatsapp","titulo":"Nao inferir dono de tarefa por proximidade de mensagens no WhatsApp"}
+{"id":"whatsapp-auto-sem-message-standards","titulo":"Resposta automatica no WhatsApp saiu sem rodape e sem a skill message-standards"}
+{"id":"obs-2026-09-30-rodape-auto-<contato>","titulo":"Resposta automatica a um contato saiu sem rodape"}
+{"id":"aviso-de-audio-dito-duas-vezes","titulo":"Texto antes do audio repetia o aviso do assistente duas vezes (frase + rodape)"}
+{"id":"obs-2026-10-16-fiap-fluxo-e-rodape","titulo":"Despachei implementacao sem brainstorm/plano e mandei msg no grupo FIAP com rodape"}
+{"id":"contrato-do-roteador-de-skills-sem-token","titulo":"Teste de contrato do roteador: descricao de skill/agente ranqueada contra prompts positivos e negativos com dono, colisao por cosseno, sem token"}
+{"id":"dono-declarado-no-design-alheio-e-meu","titulo":"Esperei o guia de outra sessao quando o design dela me nomeava dono do ADVPL"}
+{"id":"obs-rodape-auto-sem-revisao","titulo":"Rodapé do --auto sem 'sem revisão dele'"}
+{"id":"dono-de-appserver-pode-ter-saido-da-empresa","titulo":"Recomendei falar com o dono de um AppServer sem saber se ele ainda esta na equipe"}
+
+

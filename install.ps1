@@ -15,6 +15,7 @@
 param(
     [switch]$Service,
     [switch]$Codex,
+    [switch]$Yes,
     [string]$InstallDir,
     # 8080 is the project default, but Windows commonly reserves it (Hyper-V /
     # WSL exclusions), so the default here is 8081 and the chosen port is
@@ -486,6 +487,31 @@ try {
 }
 finally {
     Pop-Location
+}
+
+# --auto protection (responder agent + hook). It writes into the user-level
+# Claude config dir, so it only runs after a yes (-Yes) or an answer at a console.
+$venvPython = Join-Path $InstallDir 'whatsapp-mcp-server\.venv\Scripts\python.exe'
+$protectScript = Join-Path $InstallDir 'scripts\install_protection.py'
+$installProtection = $false
+if ($Yes) {
+    $installProtection = $true
+}
+elseif ([Environment]::UserInteractive -and -not [Console]::IsInputRedirected) {
+    $answer = Read-Host "Install the --auto protection (responder agent + hook) into ~/.claude? [Y/n]"
+    if ($answer -eq '' -or $answer -match '^[Yy]') {
+        $installProtection = $true
+    }
+}
+if ($installProtection) {
+    & $venvPython $protectScript --python $venvPython
+    if ($LASTEXITCODE -ne 0) {
+        Exit-WithError "install_protection.py failed."
+    }
+    Write-Ok "--auto protection installed"
+}
+else {
+    Write-Warn2 "--auto will refuse to arm until you run: $venvPython $protectScript"
 }
 
 # ---------------------------------------------------------------------------

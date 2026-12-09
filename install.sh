@@ -20,11 +20,13 @@ die()     { echo -e "${RED}✗ $*${NC}" >&2; exit 1; }
 # Works with: curl … | bash -s -- --service --codex
 WITH_SERVICE=0
 WITH_CODEX=0
+ASSUME_YES=0
 for arg in "$@"; do
   case "$arg" in
     --service) WITH_SERVICE=1 ;;
     --codex)   WITH_CODEX=1 ;;
-    *)         die "Unknown flag: $arg. Usage: install.sh [--service] [--codex]" ;;
+    --yes)     ASSUME_YES=1 ;;
+    *)         die "Unknown flag: $arg. Usage: install.sh [--service] [--codex] [--yes]" ;;
   esac
 done
 
@@ -104,6 +106,27 @@ info "Installing Python dependencies…"
 cd "$INSTALL_DIR/whatsapp-mcp-server"
 uv sync --quiet
 success "Python environment ready"
+
+# ── --auto protection (responder agent + hook) ───────────────────────────────
+# Touches the user-level Claude config dir, so it only runs after a yes (or --yes).
+# Under `curl | bash` stdin is not a terminal, so the question is read from /dev/tty.
+VENV_PY="$INSTALL_DIR/whatsapp-mcp-server/.venv/bin/python"
+PROTECT_SCRIPT="$INSTALL_DIR/scripts/install_protection.py"
+INSTALL_PROTECTION=0
+if [[ "$ASSUME_YES" == "1" ]]; then
+  INSTALL_PROTECTION=1
+elif [[ -r /dev/tty ]]; then
+  read -r -p "Install the --auto protection (responder agent + hook) into ~/.claude? [Y/n] " answer < /dev/tty || answer="n"
+  case "$answer" in
+    ""|[Yy]*) INSTALL_PROTECTION=1 ;;
+  esac
+fi
+if [[ "$INSTALL_PROTECTION" == "1" ]]; then
+  "$VENV_PY" "$PROTECT_SCRIPT" --python "$VENV_PY"
+  success "--auto protection installed"
+else
+  warn "--auto will refuse to arm until you run: $VENV_PY $PROTECT_SCRIPT"
+fi
 
 # ── detect Claude config path ─────────────────────────────────────────────────
 echo ""

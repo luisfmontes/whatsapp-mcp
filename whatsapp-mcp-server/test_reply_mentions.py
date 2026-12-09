@@ -37,7 +37,7 @@ def _msg(**overrides):
 class FormatMessageCitacaoTest(unittest.TestCase):
     def test_format_message_mostra_citacao_por_nome(self):
         msg = _msg(
-            quoted_message_id="MSG-CITADA-TESTE",
+            quoted_message_id="MSGCITADATESTE",
             quoted_sender="autor-citado@s.whatsapp.net",
             quoted_content="Esse eh o texto original citado para o teste",
         )
@@ -49,7 +49,7 @@ class FormatMessageCitacaoTest(unittest.TestCase):
             output = format_message(msg, show_chat_info=False)
 
         self.assertIn(
-            '↳ reply to Beltrano [MSG-CITADA-TESTE]: "Esse eh o texto original citado para o teste"',
+            '↳ reply to Beltrano [MSGCITADATESTE]: "<conteudo-externo>Esse eh o texto original citado para o teste</conteudo-externo>"',
             output,
         )
         self.assertIsNone(
@@ -75,7 +75,7 @@ class FormatMessageCitacaoTest(unittest.TestCase):
         with mock.patch("whatsapp.get_sender_name", return_value="Fulano"):
             output = format_message(msg, show_chat_info=False)
 
-        self.assertEqual(output, "[2026-09-08 10:00:00] From: Fulano: respondendo\n")
+        self.assertEqual(output, "[2026-09-08 10:00:00] From: Fulano: <conteudo-externo>respondendo</conteudo-externo>\n")
         self.assertNotIn("↳", output)
         self.assertNotIn("@ mentions", output)
 
@@ -90,7 +90,7 @@ class FormatMessageCitacaoTest(unittest.TestCase):
             output = format_message(msg, show_chat_info=False)
 
         expected_preview = "x" * 80 + "…"
-        self.assertIn(f'"{expected_preview}"', output)
+        self.assertIn(f'"<conteudo-externo>{expected_preview}</conteudo-externo>"', output)
 
     def test_sem_truncamento_quando_cabe_em_80(self):
         content = "y" * 80
@@ -102,12 +102,12 @@ class FormatMessageCitacaoTest(unittest.TestCase):
         with mock.patch("whatsapp.get_sender_name", return_value="Beltrano"):
             output = format_message(msg, show_chat_info=False)
 
-        self.assertIn(f'"{content}"', output)
+        self.assertIn(f'"<conteudo-externo>{content}</conteudo-externo>"', output)
         self.assertNotIn("…", output)
 
     def test_get_sender_name_excecao_nao_impede_a_formatacao(self):
         msg = _msg(
-            quoted_message_id="MSG-X",
+            quoted_message_id="MSGX",
             quoted_sender="autor-citado@s.whatsapp.net",
             quoted_content="texto",
         )
@@ -129,7 +129,7 @@ class FormatMessageCitacaoTest(unittest.TestCase):
         # marker, never the JID — D3 forbids a number reaching this output, and
         # an unresolved name is a gap in the contact list, not a licence to
         # print the identifier behind it.
-        self.assertIn('↳ reply to (contato sem nome) [MSG-X]: "texto"', output)
+        self.assertIn('↳ reply to (contato sem nome) [MSGX]: "<conteudo-externo>texto</conteudo-externo>"', output)
         self.assertNotIn("autor-citado@s.whatsapp.net", output.split("\n", 1)[1])
 
 

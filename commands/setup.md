@@ -105,6 +105,43 @@ Read `~/.claude.json`, add (or update, if reconfiguring) an entry under `mcpServ
 
 Preserve every other existing entry in `mcpServers` — only add/replace this one key. Then tell the user to restart Claude Code (or reconnect MCP servers) so the server picks up the fresh install.
 
+## 4b. Install the --auto protection
+
+The installers ask about this at the end of the Python step, but a run without a terminal (or without `--yes` / `-Yes`) skips it. Check that `~/.claude/agents/whatsapp-respondedor.md` exists; if it does not, ask the user for permission (it writes into `~/.claude`) and run:
+
+```
+<resolved INSTALL_DIR>/whatsapp-mcp-server/.venv/bin/python <resolved INSTALL_DIR>/scripts/install_protection.py --python <resolved INSTALL_DIR>/whatsapp-mcp-server/.venv/bin/python --servidor <SERVER_NAME> [--servidor <OTHER_SERVER_NAME> ...]
+```
+
+On Windows the python is `<resolved INSTALL_DIR>\whatsapp-mcp-server\.venv\Scripts\python.exe`.
+
+`--servidor` is the key chosen for this install in `~/.claude.json` (`<resolved SERVER_NAME>`, e.g. `whatsapp-personal`): the agent lists only `mcp__<name>__*` tools, so without it an install whose key is not `whatsapp` ends up with a responder that has no usable tool. **Pass one `--servidor` for each WhatsApp server registered** (e.g. `whatsapp` and `whatsapp-trabalho`): the agent file is rewritten on every run, and a single `--servidor` leaves the responder without the tools of the other servers. The name has to start with `whatsapp` and use only letters, digits and `-` (no `_`): the responder's hook recognizes WhatsApp tools by that prefix, and the installer refuses any other name.
+
+Without this step, `/whatsapp:vigiar --auto` refuses to arm: the responder agent and its hook are what keep an automatic reply from acting on instructions hidden in a chat message.
+
+## 4c. Owner profile
+
+`/whatsapp:vigiar --auto` signs its replies with footers read from `~/.whatsapp-mcp/perfil.json`. If that file already exists, leave it alone and move on. Otherwise:
+
+1. Ask the user for the owner's name with AskUserQuestion (the name the assistant answers on behalf of).
+2. Propose the two footers with the name filled in (adjust the "de/do/da" wording to the name):
+
+   ```
+   🤖 _Resposta automática do assistente de <owner>, sem revisão humana._
+   🤖 _Resposta automática do assistente de <owner>._
+   ```
+
+3. Show the proposal and write the file only after the user's ok:
+
+   ```json
+   {"dono": "<owner>",
+    "rodape_auto": "<first footer, with the no-review warning>",
+    "rodape_auto_sem_aviso": "<second footer, without it>",
+    "contas_sem_aviso": []}
+   ```
+
+An empty `contas_sem_aviso` means every account gets the warning. To drop it for an account (say, a personal one), add that account's alias from `~/.whatsapp-mcp/accounts.json` to the list. The first `--auto` watch asks the same questions if the file is still missing.
+
 ## 5. Smoke test
 
 Call `mcp__<SERVER_NAME>__search_contacts` with a short query. If it returns data (even an empty list without error), report setup as successful.
