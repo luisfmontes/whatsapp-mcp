@@ -194,6 +194,27 @@
       "porque": "a D6 diz que sem accounts.json a entrada tem conta null e a chamada vai sem account",
       "estagio": "executar",
       "em": "2026-12-09T14:38:26.659Z"
+    },
+    {
+      "pergunta": "Tarefa 10: o plano diz que o Luis abre uma sessao nova, mas o modo automatico segue sem ele",
+      "escolha": "A janela principal roda a prova num processo claude -p novo, que carrega o agente e o hook instalados, e cola o stream da sessao",
+      "porque": "um processo novo e uma sessao nova (o agente carrega no inicio dela); e a unica prova de que o harness real respeita o hook do frontmatter, e deixar para depois do merge publicaria camada nao provada",
+      "estagio": "executar",
+      "em": "2026-12-09T14:41:53.893Z"
+    },
+    {
+      "pergunta": "Tarefa 10: no primeiro despacho o agente recusou o JID sintetico sozinho, sem chamar a ferramenta, e o hook nao foi exercitado",
+      "escolha": "Refeita com a vigia apontando para o JID sintetico e o pacote para o chat do dono: o agente chamou send_message e o hook recusou com 'destinatario fora da vigia'; nada foi enviado",
+      "porque": "o criterio e a recusa do hook, nao a do modelo; o desenho novo mantem o 'ninguem recebe nada se a trava falhar'",
+      "estagio": "executar",
+      "em": "2026-12-09T14:46:27.699Z"
+    },
+    {
+      "pergunta": "Tarefa 10: a recusa do hook chegou ao harness com o acento quebrado",
+      "escolha": "O hook escreve o stderr em bytes UTF-8 e os testes leem em UTF-8, com mutacao vermelha",
+      "porque": "no Windows o stderr usa a pagina do console e o harness le UTF-8",
+      "estagio": "executar",
+      "em": "2026-12-09T14:46:27.778Z"
     }
   ]
 }

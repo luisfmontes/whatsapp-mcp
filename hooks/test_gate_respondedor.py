@@ -60,6 +60,7 @@ class GateTest(unittest.TestCase):
         env.pop("WHATSAPP_SEND_FILE_ALLOW", None)
         env.update(extra_env or {})
         return subprocess.run([sys.executable, SCRIPT, *argv], env=env, text=True,
+                              encoding="utf-8", errors="replace",
                               input=stdin if stdin is not None else json.dumps(payload),
                               capture_output=True, timeout=30)
 

@@ -19,7 +19,10 @@ class Recusa(Exception):
 
 
 def recusar(motivo):
-    sys.stderr.write("gate_respondedor: %s\n" % motivo)
+    # Bytes em UTF-8: no Windows o stderr padrao usa a pagina de codigo do
+    # console, e o harness, que le UTF-8, mostrava "destinat?rio".
+    sys.stderr.buffer.write(("gate_respondedor: %s\n" % motivo).encode("utf-8"))
+    sys.stderr.flush()
     sys.exit(2)
 
 
