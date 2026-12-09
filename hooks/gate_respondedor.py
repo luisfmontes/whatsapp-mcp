@@ -129,7 +129,7 @@ def decidir(tool, args, vivas):
                 chats = chat_da_mensagem(v["db"], mid)
             except (sqlite3.Error, KeyError, OSError):
                 continue
-            if any(str(c).lower() in jids_de(v) for c in chats):
+            if chats and all(str(c).lower() in jids_de(v) for c in chats):
                 return
         raise Recusa("mensagem fora da vigia")
     else:

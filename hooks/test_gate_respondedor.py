@@ -106,6 +106,15 @@ class GateTest(unittest.TestCase):
                                                           "account": "pessoal"}),
                    "mensagem fora da vigia")
 
+    def test_id_repetido_em_outro_chat_e_barrado(self):
+        con = sqlite3.connect(self.db)
+        con.execute("INSERT INTO messages VALUES ('m-armado', ?)", (JID_OUTRO,))
+        con.commit()
+        con.close()
+        self.barra(self.roda(WA + "get_message_context", {"message_id": "m-armado",
+                                                          "account": "pessoal"}),
+                   "mensagem fora da vigia")
+
     def test_list_messages_sem_chat_jid_e_barrado(self):
         self.barra(self.roda(WA + "list_messages", {"account": "pessoal"}))
 
