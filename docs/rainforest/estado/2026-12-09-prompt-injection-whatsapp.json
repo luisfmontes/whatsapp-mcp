@@ -22,7 +22,7 @@
     "em": "2026-12-09"
   },
   "executar": {
-    "status": "ok",
+    "status": "parcial",
     "catraca_mutacao": "2026-12-09",
     "tarefas_ok": 10,
     "tarefas": 10,
@@ -131,10 +131,45 @@
         "resultado": "n/a",
         "motivo": "prova com o harness real; a mutacao do hook e a da tarefa 4"
       }
-    ]
+    ],
+    "reaberto_por": {
+      "estagio": "revisar",
+      "data": "2026-12-09"
+    },
+    "reaberturas": 1
   },
   "revisar": {
-    "status": "pendente"
+    "status": "reprovado",
+    "snapshot": {
+      "head": "c385d2973d6b518ff8fd0ca62820d2747cfa6935",
+      "caminhos_sujos": [
+        "docs/rainforest/estado/2026-12-09-prompt-injection-whatsapp.json",
+        "hooks/__pycache__/",
+        "scripts/__pycache__/test_install_protection.cpython-311.pyc",
+        "scripts/__pycache__/test_watch_chat.cpython-311.pyc",
+        "scripts/__pycache__/watch_chat.cpython-311.pyc"
+      ]
+    },
+    "vereditos": [
+      {
+        "agente": "rainforest-mind:revisor",
+        "agente_id": "a7d290fc4a7896544",
+        "veredito": "reprovado",
+        "em": "2026-12-09",
+        "transcrito": "~/.claude/projects/C--Projetos-whatsapp-mcp/f281cfcb-400e-4d5a-85ad-c9ee086f97b5/subagents/agent-a7d290fc4a7896544.jsonl"
+      }
+    ],
+    "em_voo": [
+      {
+        "agente": "rainforest-mind:revisor",
+        "tarefa": "revisao do diff 80ae046...c385d29",
+        "desde": "2026-12-09T11:55:00-03:00",
+        "sessao": "f281cfcb-400e-4d5a-85ad-c9ee086f97b5"
+      }
+    ],
+    "em": "2026-12-09",
+    "achados": 8,
+    "tentativas": 1
   },
   "verificar": {
     "status": "pendente"

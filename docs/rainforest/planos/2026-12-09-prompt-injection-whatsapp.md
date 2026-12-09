@@ -75,11 +75,21 @@ O `parou_por` é `null`, ou uma frase dizendo por que não respondeu (áudio sem
 
 **Dados de teste.** Telefone, JID e caminho de pasta pessoal nos testes e neste plano são sempre sintéticos: o JID de teste é montado no código do teste a partir de `"55" + "0" * 11` (um número que não existe), e nunca escrito por extenso num arquivo versionado. Caminho de pasta pessoal aparece como `<home>`.
 
+## Emenda da revisão (2026-12-09)
+
+A primeira revisão reprovou com 8 achados. O Luís decidiu os três de design (D3, D4 e D6 emendadas no design), e os consertos entram nas tarefas que já são donas dos arquivos:
+- tarefa 1: o `transcribe.py` não imprime o texto transcrito no log (no `--auto` a janela principal roda o comando, e a D9 proíbe texto do contato nela);
+- tarefa 2: envelope em `list_chats`, `get_chat`, `get_contact_chats`, `get_deleted_message` e `get_poll_results` (D3 emendada);
+- tarefa 3: recusa de `~/.claude.json`, `~/.git-credentials`, `~/.aws`, `~/.npmrc`, e caminho incomparável recusado (D4 emendada);
+- tarefa 4: `Skill` só com `message-standards` (D6 emendada);
+- tarefa 7: o passo 4b do setup passa `--servidor`;
+- tarefa 8: o `vigiar.md` confere a delegação antes de reler, lê com `limit` baixo e sem contexto, tira o `--de` sem ler texto, e no arme roda o hook com chamada proibida exigindo exit 2 (D11).
+
 ## Tarefas
 
 ### 1. Vigia sem resumo para o --auto [tipo: implementar]
 atende: D9
-arquivos: `scripts/watch_chat.py`, `scripts/test_watch_chat.py`
+arquivos: `scripts/watch_chat.py`, `scripts/test_watch_chat.py`, `whatsapp-mcp-server/transcribe.py`, `whatsapp-mcp-server/test_transcribe.py`
 depende de: nenhuma
 busca:
 - catalogo | listar --raiz scripts | estende run de scripts/watch_chat.py:226
