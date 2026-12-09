@@ -222,5 +222,22 @@ class SendFileGuardTest(unittest.TestCase):
         self.assertTrue(os.path.isabs(payload["media_path"]))
 
 
+class DentroDeOutraUnidadeTest(unittest.TestCase):
+    """Arquivo em outra unidade (patch em D:, casa em C:) esta fora da pasta
+    protegida, e nao e caso incomparavel. Achado no CI windows-latest, onde o
+    checkout fica em D: e a casa em C:. Roda com ntpath em qualquer SO."""
+
+    def test_outra_unidade_nao_esta_dentro_mesmo_na_regra_de_recusa(self):
+        import ntpath
+
+        with mock.patch.object(whatsapp.os, "path", ntpath):
+            self.assertFalse(
+                whatsapp._dentro_de(r"d:\patch\a.ptm", r"c:\users\x\.claude", se_incomparavel=True)
+            )
+            self.assertTrue(
+                whatsapp._dentro_de(r"c:\users\x\.claude\a.json", r"c:\users\x\.claude", se_incomparavel=True)
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

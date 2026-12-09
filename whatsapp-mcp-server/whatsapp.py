@@ -968,7 +968,13 @@ def _dentro_de(alvo, base, se_incomparavel=False):
     levanta ValueError). Nas regras de RECUSA o chamador passa True (falha
     fechada: o que nao se compara nao se envia); na lista de liberacao fica
     False (o que nao se compara nao esta liberado).
+
+    Unidades diferentes (D: contra C:) nao sao incomparaveis: o `realpath` ja
+    resolveu link e junction, entao o alvo esta fora da base. Sem isso, todo
+    arquivo fora da unidade da casa caia na recusa.
     """
+    if os.path.splitdrive(alvo)[0] != os.path.splitdrive(base)[0]:
+        return False
     try:
         return os.path.commonpath([alvo, base]) == base
     except ValueError:
