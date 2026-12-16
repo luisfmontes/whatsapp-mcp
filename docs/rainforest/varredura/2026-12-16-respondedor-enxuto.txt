@@ -1,0 +1,76 @@
+Data: 2026-12-16
+Termos: respondedor, omitClaudeMd, vigiar
+
+$ gh issue list --state all --search "respondedor" --limit 200 --json number,title,state
+[{"number":66,"state":"OPEN","title":"vigiar --auto: respondedor negado por falta de model e carregando o CLAUDE.md do dono"},{"number":63,"state":"OPEN","title":"download_media: nome de arquivo escolhido pelo remetente sai no file_path sem cerca"}]
+
+
+$ gh issue list --state all --search "omitClaudeMd" --limit 200 --json number,title,state
+[{"number":66,"state":"OPEN","title":"vigiar --auto: respondedor negado por falta de model e carregando o CLAUDE.md do dono"}]
+
+
+$ gh issue list --state all --search "vigiar" --limit 200 --json number,title,state
+[{"number":66,"state":"OPEN","title":"vigiar --auto: respondedor negado por falta de model e carregando o CLAUDE.md do dono"},{"number":63,"state":"OPEN","title":"download_media: nome de arquivo escolhido pelo remetente sai no file_path sem cerca"},{"number":52,"state":"CLOSED","title":"vigiar --auto: assistente para e pede ok fora das excecoes da secao 6"},{"number":45,"state":"CLOSED","title":"vigiar: timeout unico do /api/status vira falso 'BRIDGE: desconectada'"},{"number":35,"state":"CLOSED","title":"vigiar: carregar message-standards antes de enviar, áudio pelo whisper local e histórico antes de interpretar"},{"number":49,"state":"CLOSED","title":"Ponte duplicada para a mesma conta derruba a sessão a cada ~3 min (StreamReplaced)"}]
+
+
+$ gh pr list --state all --search "respondedor" --limit 200 --json number,title,state
+[{"number":64,"state":"MERGED","title":"Proteção contra prompt injection: envelope, guard do send_file, respondedor restrito e hook"}]
+
+
+$ gh pr list --state all --search "omitClaudeMd" --limit 200 --json number,title,state
+[]
+
+
+$ gh pr list --state all --search "vigiar" --limit 200 --json number,title,state
+[{"number":58,"state":"MERGED","title":"vigiar --auto --chamado: registra a hora da resposta enviada"},{"number":61,"state":"MERGED","title":"vigiar --auto: rodapé segue a conta, com --com-aviso/--sem-aviso"},{"number":59,"state":"MERGED","title":"vigia: --idle-do-arme, fio inteiro a cada evento e limites do pode ir"},{"number":64,"state":"MERGED","title":"Proteção contra prompt injection: envelope, guard do send_file, respondedor restrito e hook"},{"number":54,"state":"MERGED","title":"Estado: fechar ok do vigiar-auto-direto (PR #53 mergeado)"},{"number":53,"state":"MERGED","title":"vigiar --auto: envio direto ao contato vigiado fora das excecoes"},{"number":39,"state":"MERGED","title":"docs(vigiar): padrão de mensagens, áudio e histórico"},{"number":46,"state":"MERGED","title":"fix(vigiar): timeout isolado do /api/status não vira \"desconectada\" (#45)"},{"number":33,"state":"MERGED","title":"feat(vigiar): report bridge down and back via --status-url"},{"number":32,"state":"MERGED","title":"feat: /whatsapp:vigiar watches a chat without spending tokens while idle"}]
+
+
+$ git ls-remote --heads origin | grep -F "respondedor"
+(vazio)
+
+$ git ls-remote --heads origin | grep -F "omitClaudeMd"
+(vazio)
+
+$ git ls-remote --heads origin | grep -F "vigiar"
+413e76f3d67838f88881cbd467be036e4bb305f7	refs/heads/docs/vigiar-padrao-audio-historico
+
+$ git log --all --grep="respondedor" --oneline
+ef7f761 Proteção contra prompt injection: envelope, guard do send_file, respondedor restrito e hook (#64)
+
+$ git log --all --grep="omitClaudeMd" --oneline
+(vazio)
+
+$ git log --all --grep="vigiar" --oneline
+ef7f761 Proteção contra prompt injection: envelope, guard do send_file, respondedor restrito e hook (#64)
+9fa59a4 vigiar --auto: rodapé segue a conta, com --com-aviso/--sem-aviso (#61)
+aba7d3c Estado: revisar e verificar ok da rodape-auto
+9d3412a vigiar --auto: rodape segue a conta, com --com-aviso/--sem-aviso
+860650a vigia: --idle-do-arme, fio inteiro a cada evento e limites do pode ir (#59)
+915de5a vigiar: template com --idle-do-arme e o --idle como silencio
+a85e3bc Plano vigia-rearme: tarefa 2 depende da 1
+994515c README: o --idle conta a partir do arme
+2b23390 vigiar: fio inteiro, releitura pos-compactacao e limites do pode ir
+e2d7fdf vigiar --auto --chamado: registra a hora da resposta enviada (#58)
+e482190 Estado: fechar ok do vigiar-auto-direto (PR #53 mergeado) (#54)
+c40a966 vigiar --auto: envio direto ao contato vigiado fora das excecoes (#53)
+431a40d Merge pull request #46 from luisfmontes/fix/45-vigia-timeout
+2f1cee6 fix(vigiar): timeout isolado do /api/status não vira "desconectada"
+76a07d4 Merge pull request #39 from luisfmontes/docs/vigiar-padrao-audio-historico
+413e76f docs(vigiar): arquivo sem legenda e conteudo vazio apos transcricao
+0328f5d fix(vigiar): engine api preservada e caminhos de falha da transcricao
+9912e4c docs(vigiar): diretorio do servidor e env carregado por plataforma
+51d8e1e docs(vigiar): transcrição de áudio alvo e regra do "me"
+299459e feat(transcribe): targeted message transcription com --message-id
+fa13019 docs(vigiar): audio pelo transcribe.py e busca com query
+64e665f docs(vigiar): padrão, áudio e histórico
+5a55724 Merge pull request #33 from luisfmontes/feat/vigiar-bridge-status
+adfc27d fix(vigiar): cut-off status response reports bridge down, not a crash
+253b734 feat(vigiar): watch_chat reports bridge down and back via --status-url
+71e6879 feat: /whatsapp:vigiar watches a chat without spending tokens while idle (#32)
+
+$ cat <dados>/ideias.jsonl
+{"id":"obs-vigiar-auto-estimativa-2026-10-08","titulo":"vigiar --auto segurou resposta pedindo aprovação"}
+{"id":"obs-vigiar-escopo-do-chat-2026-10-08","titulo":"Pendências do vigia misturaram o outro número do mesmo contato"}
+{"id":"obs-2026-12-14-respondedor-diz-repassei-ao-luis-para-po","titulo":"Respondedor da vigia diz ao PO que repassou ao Luis"}
+
+
