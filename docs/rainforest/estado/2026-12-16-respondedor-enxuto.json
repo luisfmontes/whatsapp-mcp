@@ -34,10 +34,32 @@
     "em": "2026-12-16"
   },
   "revisar": {
-    "status": "pendente"
+    "status": "ok",
+    "snapshot": {
+      "head": "6ec29bfde6a07f51c741f14126e3300430646e2e",
+      "caminhos_sujos": []
+    },
+    "vereditos": [
+      {
+        "agente": "rainforest-mind:revisor",
+        "agente_id": "a0383efe4c53ba14a",
+        "veredito": "ok",
+        "em": "2026-12-16",
+        "transcrito": "~/.claude/projects/C--Projetos-rainforest-mind/2068a648-31c4-4012-ad4a-d254cfd452ec/subagents/agent-a0383efe4c53ba14a.jsonl"
+      }
+    ],
+    "achados": 0,
+    "base": "0c23678",
+    "head": "6ec29bf",
+    "em": "2026-12-16"
   },
   "verificar": {
-    "status": "pendente"
+    "status": "ok",
+    "comando": "python -m unittest scripts.test_install_protection; python -m unittest hooks.test_gate_respondedor; despacho real do agente renderizado num projeto de rascunho",
+    "saida": "OK (19); OK (32); primeira chamada 25986 tokens no agente instalado e 20558 no novo, com a skill no contexto e sem a ferramenta Skill",
+    "sensor_externo": "python -m unittest scripts.test_install_protection",
+    "em": "2026-12-16",
+    "head": "6ec29bfde6a07f51c741f14126e3300430646e2e"
   },
   "fechar": {
     "status": "pendente"
