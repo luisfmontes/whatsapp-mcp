@@ -128,6 +128,40 @@ class TestInstalacao(Base):
         self.assertIn(sys.executable.replace("\\", "/"), self.texto())
 
 
+class TestContextoEnxuto(Base):
+    """O agente instalado nao carrega o que nao usa (#66)."""
+
+    def test_agente_nao_recebe_o_claude_md(self):
+        self.run_install()
+        self.assertEqual(linha(self.texto(), "omitClaudeMd:"), "omitClaudeMd: true")
+
+    def test_message_standards_vem_pre_carregada_e_sozinha(self):
+        self.run_install()
+        linhas = frontmatter(self.texto()).splitlines()
+        i = linhas.index("skills:")
+        itens = []
+        for l in linhas[i + 1:]:
+            if not l.startswith("  - "):
+                break
+            itens.append(l[4:].strip())
+        self.assertEqual(itens, ["message-standards"])
+
+    def test_sem_a_ferramenta_skill(self):
+        # Com ela, o harness anexa a lista de todas as skills a cada despacho.
+        self.run_install("--servidor", "whatsapp", "--servidor", "whatsapp-trabalho")
+        tools = linha(self.texto(), "tools:").split("tools:", 1)[1]
+        itens = [i.strip() for i in tools.split(",")]
+        self.assertIn("Read", itens)
+        self.assertNotIn("Skill", itens)
+
+    def test_vigiar_manda_passar_o_model_na_chamada(self):
+        texto = (REPO / "commands" / "vigiar.md").read_text(encoding="utf-8")
+        despacho = [l for l in texto.splitlines()
+                    if l.startswith("**Dispatching the responder.**")]
+        self.assertEqual(len(despacho), 1)
+        self.assertIn('`model: "sonnet"`', despacho[0])
+
+
 class TestBak(Base):
     def test_segunda_execucao_identica_nao_cria_bak(self):
         self.run_install()

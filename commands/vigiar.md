@@ -136,7 +136,7 @@ Load the `message-standards` skill before drafting any reply. Follow it in full 
 
 ## 6. `--auto` mode: send directly, with limits
 
-In `--auto` the replies are written and sent by the `whatsapp-respondedor` agent, not by the main window. The agent skips the approval step and calls `send_message` or `send_file` directly, but each message still goes through the same relation → intent → draft → self-check process of `message-standards` (the agent loads it when the package says it exists).
+In `--auto` the replies are written and sent by the `whatsapp-respondedor` agent, not by the main window. The agent skips the approval step and calls `send_message` or `send_file` directly, but each message still goes through the same relation → intent → draft → self-check process of `message-standards` (preloaded in the agent's context by its definition, and followed when the package says it exists).
 
 Arming the watch with `--auto` **is** the explicit "send it directly" instruction that message-standards' rule 3 (confirm before sending) requires. While this watch is armed it overrides rule 3 and any session memory that says to show the draft first, for every WhatsApp text or file message to the contact being watched: the agent's replies, a message the owner asked to send to that contact in the same request that armed the watch (e.g. "send him X and watch with auto-reply"), and any the owner asks for later while the watch is still armed. Those go out directly with the footer below, not as a draft waiting for the owner's ok. A message to anyone else is outside this mode and follows rule 3, and a voice message keeps message-standards' rule 1b (text draft first), watch or not. Outside `--auto` (section 5), "send X" still authorizes only the artifact, never the text around it.
 
@@ -156,7 +156,7 @@ Arming the watch with `--auto` **is** the explicit "send it directly" instructio
 
 Show the proposal and write the file only after the user's ok. The name's article ("do", "da") and agreement depend on the person, so adjust the wording to the name before showing it. `commands/setup.md` step 4c does the same at install time.
 
-**Dispatching the responder.** On each `NEW MESSAGES` line, after transcribing any `audio-pendente` id (step 4.2), dispatch the `whatsapp-respondedor` agent with this block in its prompt, in this order and with these labels:
+**Dispatching the responder.** On each `NEW MESSAGES` line, after transcribing any `audio-pendente` id (step 4.2), dispatch the `whatsapp-respondedor` agent, passing `model: "sonnet"` in the call itself (a hook that requires an explicit model reads the call, not the agent's definition, and refuses the dispatch without it), with this block in its prompt, in this order and with these labels:
 
 ```
 conta: <account alias, or "unica">
