@@ -103,7 +103,10 @@ def scan_log_since(offset):
 
 def recovered_file(chat_jid, msg_id):
     chat_dir = os.path.join(os.path.dirname(DB_PATH), chat_jid.replace(":", "_"))
-    hits = glob.glob(os.path.join(chat_dir, f"{msg_id}_*"))
+    # The bridge stores <id><ext> since issue #63, and <id>_<filename> before it.
+    base = os.path.join(chat_dir, glob.escape(msg_id))
+    hits = [base] if os.path.isfile(base) else []
+    hits += glob.glob(base + ".*") + glob.glob(base + "_*")
     return hits[0] if hits else None
 
 
