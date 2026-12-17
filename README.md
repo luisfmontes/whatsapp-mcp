@@ -45,7 +45,7 @@ WhatsApp has been migrating contacts from phone-based JIDs (`+55...@s.whatsapp.n
 - Sent text messages are stored locally immediately so your own sends appear in the conversation history without waiting for a multi-device echo (which doesn't fire on single-device accounts)
 
 ### Media improvements
-- Document uploads now use stdlib MIME detection instead of hardcoding `application/octet-stream`
+- Document uploads use a fixed MIME table for text formats (`csv`, `txt`, `json`, `xml`, `md`, `pdf`), then stdlib detection, then `application/octet-stream`. The fixed table exists because on Windows the stdlib reads the registry, and with Excel installed `.csv` went out as `application/vnd.ms-excel` and arrived as `.csv.xls`
 - `FileName` field set on `DocumentMessage` so files display correctly in WhatsApp
 
 ### Group management (new MCP tools)

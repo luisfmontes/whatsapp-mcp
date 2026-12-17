@@ -1962,14 +1962,10 @@ func sendWhatsAppMessage(client *whatsmeow.Client, messageStore *MessageStore, r
 			mediaType = whatsmeow.MediaVideo
 			mimeType = "video/quicktime"
 
-		// Document types — use stdlib mime detection, fallback to octet-stream.
+		// Document types: fixed table first, then stdlib detection (issue #55).
 		default:
 			mediaType = whatsmeow.MediaDocument
-			if detected := mime.TypeByExtension("." + fileExt); detected != "" {
-				mimeType = detected
-			} else {
-				mimeType = "application/octet-stream"
-			}
+			mimeType = documentMimeType(fileExt)
 		}
 
 		// Upload media to WhatsApp servers
@@ -7981,4 +7977,30 @@ func placeholderWaveform(duration uint32) []byte {
 	}
 
 	return waveform
+}
+
+// documentMimeTypes fixes the MIME of document extensions whose Windows
+// registry entry is wrong for the recipient. mime.TypeByExtension reads
+// HKCR\.<ext>\Content Type on Windows, and on a machine with Excel .csv says
+// application/vnd.ms-excel: WhatsApp then delivers report.csv as report.csv.xls
+// (issue #55). Text formats are the ones office suites claim.
+var documentMimeTypes = map[string]string{
+	"csv":  "text/csv",
+	"txt":  "text/plain",
+	"json": "application/json",
+	"xml":  "application/xml",
+	"md":   "text/markdown",
+	"pdf":  "application/pdf",
+}
+
+// documentMimeType returns the MIME sent for a document with extension ext
+// (lowercase, no dot): the fixed table, then the stdlib, then octet-stream.
+func documentMimeType(ext string) string {
+	if fixed, ok := documentMimeTypes[ext]; ok {
+		return fixed
+	}
+	if detected := mime.TypeByExtension("." + ext); detected != "" {
+		return detected
+	}
+	return "application/octet-stream"
 }
