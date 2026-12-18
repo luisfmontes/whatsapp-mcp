@@ -4552,13 +4552,35 @@ func safeMediaPath(chatDir, messageID, filename string) (string, error) {
 			return "", fmt.Errorf("unsafe media path component: %q", c)
 		}
 	}
-	joined := filepath.Join(chatDir, messageID+"_"+filename)
+	// The stored name is the message ID plus a sanitized extension (issue #63):
+	// a document's filename is chosen by the sender, and the path goes back to
+	// the model outside any <conteudo-externo> fence.
+	joined := filepath.Join(chatDir, messageID+mediaExt(filename))
 	// Defense in depth: ensure the cleaned result is still under chatDir.
 	rel, err := filepath.Rel(chatDir, joined)
 	if err != nil || strings.HasPrefix(rel, "..") {
 		return "", fmt.Errorf("media path escapes chat directory: %q", joined)
 	}
 	return joined, nil
+}
+
+// safeMediaExtRe is the only extension shape kept in a stored media name.
+var safeMediaExtRe = regexp.MustCompile(`^\.[A-Za-z0-9]{1,8}$`)
+
+// mediaExt returns the lowercased extension of filename when it is 1-8 ASCII
+// letters or digits, else "". Nothing else of the sender's name reaches disk.
+func mediaExt(filename string) string {
+	ext := filepath.Ext(filename)
+	if !safeMediaExtRe.MatchString(ext) {
+		return ""
+	}
+	return strings.ToLower(ext)
+}
+
+// legacyMediaPath is where media was stored before issue #63:
+// <message id>_<filename>. Only read, to move an old file to the new name.
+func legacyMediaPath(chatDir, messageID, filename string) string {
+	return filepath.Join(chatDir, messageID+"_"+filename)
 }
 
 // MediaDownloader implements the whatsmeow.DownloadableMessage interface
@@ -4676,6 +4698,16 @@ func downloadMedia(client *whatsmeow.Client, messageStore *MessageStore, message
 	if _, err := os.Stat(localPath); err == nil {
 		// File exists, return it
 		return true, mediaType, filename, absPath, nil
+	}
+	// A file downloaded before issue #63 sits under the old name, which carries
+	// the sender's filename. Move it to the new name on first access; if the
+	// move fails, fall through and download again.
+	if legacy := legacyMediaPath(chatDir, messageID, filename); legacy != localPath {
+		if _, err := os.Stat(legacy); err == nil {
+			if err := os.Rename(legacy, localPath); err == nil {
+				return true, mediaType, filename, absPath, nil
+			}
+		}
 	}
 
 	// If we don't have all the media info we need, we can't download

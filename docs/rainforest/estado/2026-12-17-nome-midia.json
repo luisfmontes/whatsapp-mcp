@@ -1,0 +1,9 @@
+{
+  "slug": "2026-12-17-nome-midia",
+  "titulo": "fluxo/nome-midia",
+  "criado_em": "2026-12-17",
+  "leve": {
+    "motivo": "issue 63: midia gravada como id+extensao saneada, migracao do nome antigo no primeiro acesso",
+    "data": "2026-12-17"
+  }
+}

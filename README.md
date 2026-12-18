@@ -402,6 +402,7 @@ Go WhatsApp Bridge (whatsapp-bridge/)
 **Storage** (`whatsapp-bridge/store/`):
 - `messages.db` — chats, messages, senders (local SQLite, written by the bridge)
 - `whatsapp.db` — whatsmeow session + contact store (written by whatsmeow)
+- `<chat jid>/<message id><ext>` — downloaded media. Only the message ID and an extension of 1-8 letters or digits reach the name: a document name is chosen by the sender, and the path goes back to the model unfenced. Files saved before as `<message id>_<filename>` are renamed on their next download
 
 ---
 
