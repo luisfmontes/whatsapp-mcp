@@ -1,0 +1,9 @@
+{
+  "slug": "2026-12-17-mime-csv",
+  "titulo": "fluxo/mime-csv",
+  "criado_em": "2026-12-17",
+  "leve": {
+    "motivo": "issue 55: tabela fixa de MIME para documentos de texto; conserto mecanico indicado na issue",
+    "data": "2026-12-17"
+  }
+}
