@@ -79,7 +79,9 @@ Bridge Go (`whatsapp-bridge/main.go`) — conecta ao WhatsApp via whatsmeow, exp
 
 - **`safeMediaPath`** (main.go ~889): rejeita componentes crus com `/`, `\`, `..`, `.`, vazio (não sanitiza — surface o ataque). IDs reais do WhatsApp são hex/base64 sem separadores.
 - Path de mídia prefixado com message ID: filename derivado do sync-time colidia (571 áudios → 87 paths únicos), cache devolvia bytes errados.
-- **Media retry** (recuperação de mídia expirada): `SendMediaRetryReceipt` → `events.MediaRetry` → `DecryptMediaRetryNotification` → `DownloadMediaWithPath`. History sync NÃO recupera (re-entrega as mesmas URLs mortas do CDN). Endpoint `/api/mediaretry`. Log contract estável: `MEDIA RETRY <id>: SUCCESS|NOTONPHONE|ERROR`.
+- **Media retry** (recuperação de mídia expirada): `SendMediaRetryReceipt` → `events.MediaRetry` → `DecryptMediaRetryNotification` → `DownloadMediaWithPath`. History sync NÃO recupera (re-entrega as mesmas URLs mortas do CDN). Endpoint `/api/mediaretry`. `/api/download` pede o reenvio sozinho quando a CDN responde 403/404/410 e espera até 20 s (`downloadOrRecover`, #56); `"media_retry": false` desliga, e a varredura de transcrição usa. Quem pede é o celular **da própria conta**, não o remetente. Log contract estável: `MEDIA RETRY <id>: SUCCESS|NOTONPHONE|ERROR`.
+- **O reenvio raramente devolve o arquivo no Android.** Ao vivo (#56, 28/12/2026, dois celulares Android), 4 de 4 cópias reenviadas não abriram com a chave da mensagem (MAC inválido em qualquer derivação), e a resposta do celular só traz id, caminho e resultado, sem chave nova. `decryptRetriedMedia` valida só pelo MAC: aceita uma cópia diferente cifrada com a chave da mensagem, que o whatsmeow recusa por causa do `file_enc_sha256` (mautrix/whatsapp#1106); outro projeto relata esse caso no iPhone, aqui ele nunca apareceu. O que resolve é o remetente anexar o arquivo de novo a partir do aparelho.
+- **Mensagem nova pode chegar com link morto:** reencaminhar reusa o upload antigo (o `oe` da URL chega com menos de ~30 dias, ou já vencido), e reenviar o mesmo arquivo traz o mesmo link (#56).
 
 ## Testes
 

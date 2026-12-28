@@ -337,6 +337,12 @@ def _message_elsewhere_hint(message_id: str, chat_jid: str, account: Optional[st
 def download_media(message_id: str, chat_jid: str, account: Optional[str] = None) -> Dict[str, Any]:
     """Download media from a WhatsApp message and get the local file path.
 
+    If WhatsApp's servers no longer have the file, the bridge asks this account's
+    phone to upload it again, which can take up to 20 seconds. This often fails:
+    the phone may no longer have the file, or send a copy this message's key
+    cannot open. Forwarding the same file again may bring the same dead link, so
+    ask the sender to attach the file from their device instead.
+
     Args:
         message_id: The ID of the message containing the media
         chat_jid: The JID of the chat containing the message

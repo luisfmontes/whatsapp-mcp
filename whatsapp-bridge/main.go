@@ -44,7 +44,6 @@ import (
 	"go.mau.fi/whatsmeow/proto/waCommon"
 	"go.mau.fi/whatsmeow/proto/waCompanionReg"
 	"go.mau.fi/whatsmeow/proto/waHistorySync"
-	"go.mau.fi/whatsmeow/proto/waMmsRetry"
 	"go.mau.fi/whatsmeow/proto/waWeb"
 	"go.mau.fi/whatsmeow/store"
 	"go.mau.fi/whatsmeow/store/sqlstore"
@@ -2503,6 +2502,10 @@ func handleMessage(client *whatsmeow.Client, messageStore *MessageStore, msg *ev
 type DownloadMediaRequest struct {
 	MessageID string `json:"message_id"`
 	ChatJID   string `json:"chat_jid"`
+	// MediaRetry false skips asking the phone to re-upload media the CDN no
+	// longer has. The transcription sweep uses it: it runs every few minutes
+	// over every pending audio.
+	MediaRetry *bool `json:"media_retry,omitempty"`
 }
 
 // DownloadMediaResponse represents the response for the download media API
@@ -6196,7 +6199,19 @@ func startRESTServer(client *whatsmeow.Client, messageStore *MessageStore, port 
 		}
 
 		// Download the media
-		success, mediaType, filename, path, err := downloadMedia(client, messageStore, req.MessageID, req.ChatJID, false)
+		download := func() (bool, string, string, string, error) {
+			return downloadMedia(client, messageStore, req.MessageID, req.ChatJID, false)
+		}
+		var success bool
+		var mediaType, filename, path string
+		var err error
+		if req.MediaRetry != nil && !*req.MediaRetry {
+			success, mediaType, filename, path, err = download()
+		} else {
+			success, mediaType, filename, path, err = downloadOrRecover(r.Context(), download, func(outcome chan<- error) error {
+				return requestMediaRetry(client, messageStore, req.MessageID, req.ChatJID, outcome)
+			}, mediaRetryTimeout)
+		}
 
 		// Set response headers
 		w.Header().Set("Content-Type", "application/json")
@@ -7639,18 +7654,15 @@ func startTranscriptionSweep(interval time.Duration) {
 }
 
 // mediaRetryEntry holds the info needed to decrypt + download a media retry
-// response. It is keyed by message ID inside mediaRetryCache. The four crypto
-// fields (mediaKey, fileSHA256, fileEncSHA256, fileLength) plus mediaType are
-// consumed together by DownloadMediaWithPath and must travel as a set.
+// response. It is keyed by message ID inside mediaRetryCache.
 type mediaRetryEntry struct {
-	chatJID       string
-	mediaKey      []byte
-	fileSHA256    []byte
-	fileEncSHA256 []byte
-	fileLength    uint64
-	mediaType     string
-	filename      string
-	storedAt      time.Time
+	chatJID   string
+	mediaKey  []byte
+	mediaType string
+	filename  string
+	storedAt  time.Time
+	// waiters get the outcome (nil on success). Each must be buffered.
+	waiters []chan<- error
 }
 
 // retryCache maps message ID -> pending retry entry. All access goes through its
@@ -7661,9 +7673,12 @@ type retryCache struct {
 	m  map[string]mediaRetryEntry
 }
 
+// store registers a pending retry. A second request for the same message keeps
+// the waiters of the first: the phone's answer serves both.
 func (c *retryCache) store(id string, e mediaRetryEntry) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	e.waiters = append(e.waiters, c.m[id].waiters...)
 	c.m[id] = e
 }
 
@@ -7694,9 +7709,10 @@ func (c *retryCache) evictOlderThan(maxAge time.Duration, now time.Time) {
 var mediaRetryCache = &retryCache{m: make(map[string]mediaRetryEntry)}
 
 // requestMediaRetry asks the phone to re-upload media whose CDN reference has
-// expired (download returns 403). The phone responds with an events.MediaRetry
-// carrying a fresh directPath, handled by handleMediaRetry.
-func requestMediaRetry(client *whatsmeow.Client, messageStore *MessageStore, messageID, chatJID string) error {
+// expired (download returns 403, 404 or 410). The phone responds with an
+// events.MediaRetry carrying a fresh directPath, handled by handleMediaRetry,
+// which sends the outcome to waiters.
+func requestMediaRetry(client *whatsmeow.Client, messageStore *MessageStore, messageID, chatJID string, waiters ...chan<- error) error {
 	// Soft delete keeps the media keys, so the "no media key" refusal below no
 	// longer covers a deleted message: refuse it explicitly, before asking the
 	// phone for anything.
@@ -7705,7 +7721,7 @@ func requestMediaRetry(client *whatsmeow.Client, messageStore *MessageStore, mes
 	} else if deleted {
 		return fmt.Errorf("message was deleted by the sender")
 	}
-	mediaType, filename, _, mediaKey, fileSHA256, fileEncSHA256, fileLength, err := messageStore.GetMediaInfo(messageID, chatJID)
+	mediaType, filename, _, mediaKey, _, _, _, err := messageStore.GetMediaInfo(messageID, chatJID)
 	if err != nil {
 		return fmt.Errorf("failed to get media info: %v", err)
 	}
@@ -7737,9 +7753,9 @@ func requestMediaRetry(client *whatsmeow.Client, messageStore *MessageStore, mes
 	}
 
 	mediaRetryCache.store(messageID, mediaRetryEntry{
-		chatJID: chatJID, mediaKey: mediaKey, fileSHA256: fileSHA256,
-		fileEncSHA256: fileEncSHA256, fileLength: fileLength,
+		chatJID: chatJID, mediaKey: mediaKey,
 		mediaType: mediaType, filename: filename, storedAt: time.Now(),
+		waiters: waiters,
 	})
 
 	info := &types.MessageInfo{
@@ -7754,9 +7770,6 @@ func requestMediaRetry(client *whatsmeow.Client, messageStore *MessageStore, mes
 	return client.SendMediaRetryReceipt(context.Background(), info, mediaKey)
 }
 
-// handleMediaRetry processes the phone's response to a media retry request: on
-// success it downloads with the fresh directPath and persists the file so the
-// normal download/transcription path can use it.
 // writeRecoveredMedia writes a media-retry download to disk, unless the
 // sender revoked (deleted for everyone) the message in the meantime — the
 // phone's asynchronous retry response must not resurrect bytes on disk for a
@@ -7783,6 +7796,10 @@ func writeRecoveredMedia(messageStore *MessageStore, messageID, chatJID, filenam
 	return localPath, nil
 }
 
+// handleMediaRetry processes the phone's response to a media retry request: on
+// success it downloads with the fresh directPath and persists the file so the
+// normal download/transcription path can use it.
+//
 // Stable log contract consumed by recover_audios.py. Every terminal outcome
 // emits exactly one of these tags so the recovery orchestrator can classify it
 // without guessing — keep these in sync with the regexes in recover_audios.py.
@@ -7799,52 +7816,18 @@ func handleMediaRetry(client *whatsmeow.Client, messageStore *MessageStore, evt 
 		return
 	}
 
-	retryData, err := whatsmeow.DecryptMediaRetryNotification(evt, entry.mediaKey)
-	if err != nil {
-		fmt.Printf("MEDIA RETRY %s: ERROR decrypt failed: %v\n", evt.MessageID, err)
-		return
-	}
-	if retryData.GetResult() != waMmsRetry.MediaRetryNotification_SUCCESS {
-		// Phone-side result (NOT_FOUND etc.) — the file is gone from the phone.
-		fmt.Printf("MEDIA RETRY %s: NOTONPHONE %s\n", evt.MessageID, retryData.GetResult())
-		return
-	}
-
-	var waMediaType whatsmeow.MediaType
-	switch entry.mediaType {
-	case "image":
-		waMediaType = whatsmeow.MediaImage
-	case "video":
-		waMediaType = whatsmeow.MediaVideo
-	case "audio":
-		waMediaType = whatsmeow.MediaAudio
-	case "document":
-		waMediaType = whatsmeow.MediaDocument
-	default:
-		fmt.Printf("MEDIA RETRY %s: ERROR unsupported media type %q\n", evt.MessageID, entry.mediaType)
-		return
-	}
-
-	newPath := retryData.GetDirectPath()
-	// whatsmeow 2026-08-06 dropped the fileLength argument and added allowNoHash
-	// as the last one. false keeps the hash check on, matching what the library
-	// itself passes from Download/DownloadThumbnail/DownloadFB; only
-	// DownloadMediaWithOnlyPath, which has no hash at all, passes true. The
-	// retry entry carries fileSHA256 from the DB, so there is a hash to verify.
-	data, err := client.DownloadMediaWithPath(context.Background(), newPath,
-		entry.fileEncSHA256, entry.fileSHA256, entry.mediaKey,
-		waMediaType, "", false)
-	if err != nil {
-		fmt.Printf("MEDIA RETRY %s: ERROR download with fresh path failed: %v\n", evt.MessageID, err)
-		return
-	}
-
-	localPath, err := writeRecoveredMedia(messageStore, evt.MessageID, entry.chatJID, entry.filename, data)
-	if err != nil {
+	localPath, size, err := recoverRetriedMedia(messageStore, evt, entry, clientRawMedia(client))
+	switch {
+	case errors.Is(err, errMediaNotOnPhone):
+		fmt.Printf("MEDIA RETRY %s: NOTONPHONE %v\n", evt.MessageID, err)
+	case err != nil:
 		fmt.Printf("MEDIA RETRY %s: ERROR %v\n", evt.MessageID, err)
-		return
+	default:
+		fmt.Printf("MEDIA RETRY %s: SUCCESS recovered %d bytes -> %s\n", evt.MessageID, size, localPath)
 	}
-	fmt.Printf("MEDIA RETRY %s: SUCCESS recovered %d bytes -> %s\n", evt.MessageID, len(data), localPath)
+	for _, waiter := range entry.waiters {
+		waiter <- err
+	}
 }
 
 // analyzeOggOpus tries to extract duration and generate a simple waveform from an Ogg Opus file
