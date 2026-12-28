@@ -73,52 +73,51 @@ func retryTestStore(t *testing.T, plaintext []byte) (*MessageStore, mediaRetryEn
 		t.Fatalf("StoreChat: %v", err)
 	}
 	sum := sha256.Sum256(plaintext)
-	// The stored ciphertext hash is the original upload's, which the re-uploaded
-	// blob never matches: that is the bug.
+	// The stored ciphertext hash is the original upload's; the copies in these
+	// tests never match it.
 	staleEncSHA := bytes.Repeat([]byte{9}, 32)
 	if err := store.StoreMessage(retryTestID, retryTestChat, "autor", "", now, false, "document", "nota.pdf",
 		"https://mmg.whatsapp.net/v/dead.enc?x=1", retryTestKey, sum[:], staleEncSHA, uint64(len(plaintext))); err != nil {
 		t.Fatalf("StoreMessage: %v", err)
 	}
 	return store, mediaRetryEntry{
-		chatJID: retryTestChat, mediaKey: retryTestKey, fileSHA256: sum[:], fileEncSHA256: staleEncSHA,
-		fileLength: uint64(len(plaintext)), mediaType: "document", filename: "nota.pdf", storedAt: now,
+		chatJID: retryTestChat, mediaKey: retryTestKey,
+		mediaType: "document", filename: "nota.pdf", storedAt: now,
 	}
 }
 
 func TestDecryptRetriedMedia(t *testing.T) {
 	plaintext := []byte("%PDF-1.7 conteudo")
-	sum := sha256.Sum256(plaintext)
-	blob := func() []byte { return encryptedBlob(t, plaintext, retryTestKey, whatsmeow.MediaDocument) }
+	blob := func(key []byte) []byte { return encryptedBlob(t, plaintext, key, whatsmeow.MediaDocument) }
 
-	got, err := decryptRetriedMedia(blob(), retryTestKey, sum[:], whatsmeow.MediaDocument)
+	got, err := decryptRetriedMedia(blob(retryTestKey), retryTestKey, whatsmeow.MediaDocument)
 	if err != nil || !bytes.Equal(got, plaintext) {
-		t.Fatalf("got %q, %v, want the original file", got, err)
+		t.Fatalf("got %q, %v, want the file", got, err)
 	}
 
-	tampered := blob()
+	tampered := blob(retryTestKey)
 	tampered[0] ^= 1
-	otherSum := sha256.Sum256([]byte("outro arquivo"))
 	for _, tc := range []struct {
-		name      string
-		blob, sha []byte
-		want      string
+		name string
+		blob []byte
+		want string
 	}{
-		{"tampered ciphertext", tampered, sum[:], "invalid MAC"},
-		{"a different file", blob(), otherSum[:], "does not match"},
-		{"no hash in the message", blob(), nil, "does not match"},
-		{"too short", make([]byte, mediaMACLength), sum[:], "too short"},
+		{"tampered ciphertext", tampered, "key cannot open"},
+		// What the Android phones of issue #56 sent back.
+		{"encrypted with another key", blob(bytes.Repeat([]byte{8}, 32)), "ask the sender to attach the file again"},
+		{"too short", make([]byte, mediaMACLength), "too short"},
 	} {
-		if data, err := decryptRetriedMedia(tc.blob, retryTestKey, tc.sha, whatsmeow.MediaDocument); err == nil || data != nil || !strings.Contains(err.Error(), tc.want) {
+		if data, err := decryptRetriedMedia(tc.blob, retryTestKey, whatsmeow.MediaDocument); err == nil || data != nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("%s: data=%q err=%v, want an error with %q", tc.name, data, err, tc.want)
 		}
 	}
 }
 
-// The whole issue #56 path: dead link, phone answers, file comes back.
+// Dead link, the phone sends another rendition of the file under the message's
+// key, and the download returns it.
 func TestDownloadRecoversGoneMedia(t *testing.T) {
 	plaintext := []byte("%PDF-1.7 conteudo")
-	store, entry := retryTestStore(t, plaintext)
+	store, entry := retryTestStore(t, []byte("%PDF-1.7 original"))
 	fetch := func(_ context.Context, directPath string, mediaType whatsmeow.MediaType) ([]byte, error) {
 		if directPath != "/v/fresh.enc?x=1" {
 			t.Errorf("fetched %q, want the phone's fresh path", directPath)
@@ -147,7 +146,7 @@ func TestDownloadRecoversGoneMedia(t *testing.T) {
 		t.Fatalf("ok=%v type=%q name=%q err=%v, want the recovered document", ok, mediaType, filename, err)
 	}
 	if got, err := os.ReadFile(path); err != nil || !bytes.Equal(got, plaintext) {
-		t.Fatalf("file = %q, %v, want the original content", got, err)
+		t.Fatalf("file = %q, %v, want the phone's copy", got, err)
 	}
 }
 

@@ -28,14 +28,19 @@ var errMediaNotOnPhone = errors.New("the phone no longer has the file")
 // encrypted media blob.
 const mediaMACLength = 10
 
+// errRetriedMediaUnreadable means the phone re-uploaded a copy that is not
+// encrypted with the message's media key. The answer carries no other key.
+var errRetriedMediaUnreadable = errors.New("the phone sent a copy that this message's key cannot open; ask the sender to attach the file again from their device")
+
 // decryptRetriedMedia authenticates and decrypts a blob the phone re-uploaded.
 //
-// It exists because whatsmeow's own download rejects these blobs: it compares
-// the ciphertext with the message's original FileEncSHA256, which the
-// re-uploaded copy never matches (issue #56, mautrix/whatsapp#1106). Integrity
-// does not get weaker: the MAC needs the message's media key, and the plaintext
-// must match the FileSHA256 that came in the message.
-func decryptRetriedMedia(blob, mediaKey, fileSHA256 []byte, mediaType whatsmeow.MediaType) ([]byte, error) {
+// Only the MAC is checked. Key and IV both come from the media key, so the same
+// file always encrypts to the same bytes: a copy that differs from the message's
+// FileEncSHA256 is either another rendition of the file under the same key,
+// which whatsmeow refuses and the MAC accepts, or a copy under another key,
+// which nothing here can open. Two Android phones gave only the second kind
+// (issue #56).
+func decryptRetriedMedia(blob, mediaKey []byte, mediaType whatsmeow.MediaType) ([]byte, error) {
 	if len(blob) <= mediaMACLength {
 		return nil, fmt.Errorf("re-uploaded media is too short: %d bytes", len(blob))
 	}
@@ -47,14 +52,11 @@ func decryptRetriedMedia(blob, mediaKey, fileSHA256 []byte, mediaType whatsmeow.
 	h.Write(iv)
 	h.Write(ciphertext)
 	if !hmac.Equal(h.Sum(nil)[:mediaMACLength], mac) {
-		return nil, errors.New("re-uploaded media has an invalid MAC")
+		return nil, errRetriedMediaUnreadable
 	}
 	data, err := cbcutil.Decrypt(cipherKey, iv, ciphertext)
 	if err != nil {
 		return nil, fmt.Errorf("failed to decrypt re-uploaded media: %w", err)
-	}
-	if sum := sha256.Sum256(data); !hmac.Equal(sum[:], fileSHA256) {
-		return nil, errors.New("re-uploaded media does not match the file in the message")
 	}
 	return data, nil
 }
@@ -101,7 +103,7 @@ func recoverRetriedMedia(messageStore *MessageStore, evt *events.MediaRetry, ent
 	if err != nil {
 		return "", 0, fmt.Errorf("download with fresh path failed: %w", err)
 	}
-	data, err := decryptRetriedMedia(blob, entry.mediaKey, entry.fileSHA256, waMediaType)
+	data, err := decryptRetriedMedia(blob, entry.mediaKey, waMediaType)
 	if err != nil {
 		return "", 0, err
 	}

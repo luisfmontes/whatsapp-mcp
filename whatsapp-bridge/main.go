@@ -7654,18 +7654,13 @@ func startTranscriptionSweep(interval time.Duration) {
 }
 
 // mediaRetryEntry holds the info needed to decrypt + download a media retry
-// response. It is keyed by message ID inside mediaRetryCache. The four crypto
-// fields (mediaKey, fileSHA256, fileEncSHA256, fileLength) plus mediaType are
-// consumed together by DownloadMediaWithPath and must travel as a set.
+// response. It is keyed by message ID inside mediaRetryCache.
 type mediaRetryEntry struct {
-	chatJID       string
-	mediaKey      []byte
-	fileSHA256    []byte
-	fileEncSHA256 []byte
-	fileLength    uint64
-	mediaType     string
-	filename      string
-	storedAt      time.Time
+	chatJID   string
+	mediaKey  []byte
+	mediaType string
+	filename  string
+	storedAt  time.Time
 	// waiters get the outcome (nil on success). Each must be buffered.
 	waiters []chan<- error
 }
@@ -7726,7 +7721,7 @@ func requestMediaRetry(client *whatsmeow.Client, messageStore *MessageStore, mes
 	} else if deleted {
 		return fmt.Errorf("message was deleted by the sender")
 	}
-	mediaType, filename, _, mediaKey, fileSHA256, fileEncSHA256, fileLength, err := messageStore.GetMediaInfo(messageID, chatJID)
+	mediaType, filename, _, mediaKey, _, _, _, err := messageStore.GetMediaInfo(messageID, chatJID)
 	if err != nil {
 		return fmt.Errorf("failed to get media info: %v", err)
 	}
@@ -7758,8 +7753,7 @@ func requestMediaRetry(client *whatsmeow.Client, messageStore *MessageStore, mes
 	}
 
 	mediaRetryCache.store(messageID, mediaRetryEntry{
-		chatJID: chatJID, mediaKey: mediaKey, fileSHA256: fileSHA256,
-		fileEncSHA256: fileEncSHA256, fileLength: fileLength,
+		chatJID: chatJID, mediaKey: mediaKey,
 		mediaType: mediaType, filename: filename, storedAt: time.Now(),
 		waiters: waiters,
 	})

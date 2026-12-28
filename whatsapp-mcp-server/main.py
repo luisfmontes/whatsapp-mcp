@@ -338,9 +338,10 @@ def download_media(message_id: str, chat_jid: str, account: Optional[str] = None
     """Download media from a WhatsApp message and get the local file path.
 
     If WhatsApp's servers no longer have the file, the bridge asks this account's
-    phone to upload it again, which can take up to 20 seconds. If the error says
-    the phone no longer has it, forwarding the same file again may bring the same
-    dead link: ask the sender to attach the file from their device instead.
+    phone to upload it again, which can take up to 20 seconds. This often fails:
+    the phone may no longer have the file, or send a copy this message's key
+    cannot open. Forwarding the same file again may bring the same dead link, so
+    ask the sender to attach the file from their device instead.
 
     Args:
         message_id: The ID of the message containing the media
