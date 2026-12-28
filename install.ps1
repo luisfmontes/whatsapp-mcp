@@ -410,8 +410,8 @@ if (-not ($goVersionOutput -match 'go(\d+)\.(\d+)')) {
 }
 $goMajor = [int]$matches[1]
 $goMinor = [int]$matches[2]
-if (($goMajor -lt 1) -or ($goMajor -eq 1 -and $goMinor -lt 25)) {
-    Exit-WithError "Go 1.25+ required (found $goMajor.$goMinor). Update from https://go.dev/dl/"
+if (($goMajor -lt 1) -or ($goMajor -eq 1 -and $goMinor -lt 26)) {
+    Exit-WithError "Go 1.26+ required (found $goMajor.$goMinor). Update from https://go.dev/dl/"
 }
 Write-Ok "Go $goMajor.$goMinor"
 
