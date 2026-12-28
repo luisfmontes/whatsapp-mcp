@@ -22,7 +22,7 @@ Carry the resolved `INSTALL_DIR` / `BRIDGE_PORT` / `SERVER_NAME` from this step 
 
 Verify all three before installing anything. If any is missing, STOP — report which one and its install link. Do not partially install.
 
-- `go version` → must be 1.25 or newer. Missing/old: https://go.dev/dl/
+- `go version` → must be 1.26 or newer. Missing/old: https://go.dev/dl/
 - `uv --version` → any version. Missing: https://docs.astral.sh/uv/getting-started/installation/
 - `git --version` → any version. Missing: https://git-scm.com/downloads
 

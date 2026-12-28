@@ -4,7 +4,7 @@ Bridge Go (`whatsapp-bridge/main.go`) — conecta ao WhatsApp via whatsmeow, exp
 
 ## Pontos críticos
 
-- **whatsmeow exige `context.Context`** em todas as chamadas de API (quebra que congelou o upstream). Versão pinada: `v0.0.0-20260529101937-a7ea56383ec4` (pseudo-version de commit — a lib não tem release estável). Go **1.25+** obrigatório (`go.mod`).
+- **whatsmeow exige `context.Context`** em todas as chamadas de API (quebra que congelou o upstream). Versão pinada: `v0.0.0-20261202155347-f9f3b1a41006` (pseudo-version de commit — a lib não tem release estável). Go **1.26+** obrigatório (`go.mod`).
 
 ## Camada SQLite por plataforma (desde o port Windows)
 
