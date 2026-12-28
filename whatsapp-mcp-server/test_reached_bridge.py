@@ -62,6 +62,11 @@ def _post(outcome):
 
 
 class DownloadMediaGoneTest(unittest.TestCase):
+    def test_sweep_does_not_ask_the_phone_to_reupload(self):
+        with _post(GONE) as post:
+            transcribe.download("MSG", "chat@s.whatsapp.net")
+        self.assertIs(post.call_args.kwargs["json"]["media_retry"], False)
+
     def test_cdn_signal_is_media_gone(self):
         with _post(GONE):
             path, err, media_gone = transcribe.download("MSG", "chat@s.whatsapp.net")

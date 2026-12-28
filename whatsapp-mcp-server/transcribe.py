@@ -214,7 +214,10 @@ def download(message_id, chat_jid):
     must retry later instead of retiring the audio."""
     try:
         r = requests.post(f"{API_BASE}/download",
-                          json={"message_id": message_id, "chat_jid": chat_jid},
+                          # media_retry off: the sweep must not ask the phone to
+                          # re-upload every pending audio; recover_audios.py does.
+                          json={"message_id": message_id, "chat_jid": chat_jid,
+                                "media_retry": False},
                           headers=_bridge_auth_headers(),
                           timeout=120)
     except requests.RequestException as e:

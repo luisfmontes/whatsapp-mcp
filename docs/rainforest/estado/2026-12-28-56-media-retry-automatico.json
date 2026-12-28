@@ -1,0 +1,9 @@
+{
+  "slug": "2026-12-28-56-media-retry-automatico",
+  "titulo": "fix/56-media-retry-automatico",
+  "criado_em": "2026-12-28",
+  "leve": {
+    "motivo": "Issue 56 com causa medida: link reusado chega vencido e o media retry falha no hash cifrado. Conserto pontual no caminho de download, com teste e revisao, sem decisao de design aberta",
+    "data": "2026-12-28"
+  }
+}
