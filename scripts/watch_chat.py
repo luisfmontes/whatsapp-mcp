@@ -38,6 +38,11 @@ A single status timeout is not a transition: a busy machine can push
 "desconectada" on a timeout waits for STATUS_STRIKES checks in a row. Every
 other failure (refused connection, HTTP error, healthy:false) is an answer
 from the machine and still goes out on the first check.
+A bridge that requires a token (API_AUTH_TOKEN) gets it from
+WHATSAPP_API_AUTH_TOKEN or, without it, from ~/.whatsapp-mcp/token.env, never
+from the command line. HTTP 401 has its own "BRIDGE: autenticação recusada"
+line: the bridge is up and only the check is blind, so a later drop still
+prints "desconectada".
 Without --status-url nothing touches the network and the output is the
 same as before the flag existed.
 
@@ -63,6 +68,7 @@ DEFAULT_STATUS_INTERVAL = 60
 STATUS_TIMEOUT = 3
 # Timeouts in a row before a timeout counts as the bridge being down.
 STATUS_STRIKES = 2
+AUTH_REFUSED = "autenticação recusada (HTTP 401)"
 
 # No outgoing message ever recorded for this chat: treat the whole history as
 # unanswered rather than refusing to start.
@@ -107,16 +113,41 @@ def _last_outgoing_timestamp(db_path, chats):
         conn.close()
 
 
+def _bridge_token():
+    """The bridge's API_AUTH_TOKEN, or None: WHATSAPP_API_AUTH_TOKEN (the MCP
+    server's variable) first, then the token.env the bridge's service loads.
+    The value must never reach an output line or an exception message."""
+    token = os.environ.get("WHATSAPP_API_AUTH_TOKEN", "").strip()
+    if not token:
+        try:
+            text = (pathlib.Path.home() / ".whatsapp-mcp" / "token.env").read_text(encoding="utf-8-sig", errors="replace")
+        except (OSError, RuntimeError):
+            return None
+        for line in text.splitlines():
+            m = re.match(r"\s*(?:export\s+)?API_AUTH_TOKEN=(.*)$", line)
+            if m:
+                token = re.sub(r"^([\"'])(.*)\1$", r"\2", m.group(1).strip())
+    # http.client quotes an invalid header value in its error: never send one.
+    return token if re.fullmatch(r"[\x21-\x7e]+", token) else None
+
+
 def bridge_health(status_url):
     """(healthy, reason, timed_out) from the bridge's /api/status. Healthy
     only on HTTP 200 with a JSON body whose "healthy" is true; anything else
     -- refused connection, timeout, bad JSON, healthy:false -- is down, with a
-    short reason for the BRIDGE line. timed_out flags the one failure that
-    can be a slow machine rather than a dead bridge."""
+    short reason for the BRIDGE line (AUTH_REFUSED on HTTP 401, which is not a
+    drop). timed_out flags the one failure that can be a slow machine rather
+    than a dead bridge."""
+    request = urllib.request.Request(status_url)
+    token = _bridge_token()
+    if token:
+        request.add_unredirected_header("Authorization", f"Bearer {token}")
     try:
-        with urllib.request.urlopen(status_url, timeout=STATUS_TIMEOUT) as resp:
+        with urllib.request.urlopen(request, timeout=STATUS_TIMEOUT) as resp:
             body = json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
+        if e.code == 401:
+            return False, AUTH_REFUSED, False
         return False, f"HTTP {e.code}", False
     except http.client.HTTPException:
         # e.g. IncompleteRead: the bridge died mid-response. Not an OSError,
@@ -272,7 +303,8 @@ def run(args, out=None):
     pending, last_new, failures = [], 0.0, 0
     # Assume healthy at start: the caller only arms the watch after checking
     # the bridge, so the first line worth printing is the first drop.
-    last_healthy, last_status_check, timeouts = True, None, 0
+    # "up", "auth" (answers 401: the check is blind, not the watch) or "down".
+    bridge, last_status_check, timeouts = "up", None, 0
     while True:
         if args.status_url and (
             last_status_check is None or time.time() - last_status_check >= args.status_interval
@@ -280,18 +312,26 @@ def run(args, out=None):
             last_status_check = time.time()
             healthy, reason, timed_out = bridge_health(args.status_url)
             timeouts = timeouts + 1 if timed_out else 0
+            now = "up" if healthy else "auth" if reason == AUTH_REFUSED else "down"
             if timed_out and timeouts < STATUS_STRIKES:
-                healthy = last_healthy  # one slow answer is not news yet
-            if healthy != last_healthy:
-                if healthy:
+                now = bridge  # one slow answer is not news yet
+            if now != bridge:
+                if now == "up":
                     print("BRIDGE: conectada — a espera voltou a valer", file=out, flush=True)
+                elif now == "auth":
+                    print(
+                        f"BRIDGE: {reason} — a vigia segue lendo as mensagens, mas não "
+                        "consegue conferir a bridge: confira WHATSAPP_API_AUTH_TOKEN ou "
+                        "API_AUTH_TOKEN em ~/.whatsapp-mcp/token.env",
+                        file=out, flush=True,
+                    )
                 else:
                     print(
                         f"BRIDGE: desconectada ({reason}) — a espera está cega: "
                         "mensagem nova não chega enquanto a bridge estiver fora",
                         file=out, flush=True,
                     )
-                last_healthy = healthy
+                bridge = now
         try:
             fresh = [row for row in _select_incoming(args.db, args.chat, since) if row[0] not in seen]
             failures = 0
