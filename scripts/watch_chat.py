@@ -120,8 +120,8 @@ def _bridge_token():
     token = os.environ.get("WHATSAPP_API_AUTH_TOKEN", "").strip()
     if not token:
         try:
-            text = (pathlib.Path.home() / ".whatsapp-mcp" / "token.env").read_text(encoding="utf-8")
-        except (OSError, ValueError, RuntimeError):
+            text = (pathlib.Path.home() / ".whatsapp-mcp" / "token.env").read_text(encoding="utf-8-sig", errors="replace")
+        except (OSError, RuntimeError):
             return None
         for line in text.splitlines():
             m = re.match(r"\s*(?:export\s+)?API_AUTH_TOKEN=(.*)$", line)

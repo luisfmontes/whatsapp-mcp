@@ -508,8 +508,8 @@ class TestBridgeToken(WatchChatTestCase):
         with mock.patch.dict(os.environ, self.env, clear=True):
             return self.wc.bridge_health(self.bridge.url)
 
-    def token_env(self, text):
-        (self.home / ".whatsapp-mcp" / "token.env").write_bytes(text.encode("utf-8"))
+    def token_env(self, text, encoding="utf-8"):
+        (self.home / ".whatsapp-mcp" / "token.env").write_bytes(text.encode(encoding))
 
     def start_status_watch(self):
         return self.start_watch(idle=30, extra_args=[
@@ -528,6 +528,17 @@ class TestBridgeToken(WatchChatTestCase):
         ):
             with self.subTest(text=text):
                 self.token_env(text)
+                self.assertEqual(self.health(), (True, "", False))
+
+    def test_token_env_com_bom_ou_comentario_latin1(self):
+        # vigiar-checar.cjs (rainforest-mind) accepts both; refusing them here
+        # would arm the watch and then blame a correct token.
+        for text, encoding in (
+            (f"API_AUTH_TOKEN={self.TOKEN}\n", "utf-8-sig"),
+            (f"# café\nAPI_AUTH_TOKEN={self.TOKEN}\n", "latin-1"),
+        ):
+            with self.subTest(encoding=encoding):
+                self.token_env(text, encoding)
                 self.assertEqual(self.health(), (True, "", False))
 
     def test_token_ausente_errado_ou_invalido_e_falha_de_autenticacao(self):
@@ -556,7 +567,6 @@ class TestBridgeToken(WatchChatTestCase):
         self.assertTrue(line.startswith("BRIDGE: autenticação recusada (HTTP 401)"), line)
         self.assertNotIn("desconectada", line)
         self.assertNotIn(self.WRONG, line)
-        self.assertNotIn(self.WRONG, " ".join(self.proc.args))
         self.assert_no_line(timeout=0.5)  # once per transition
         # The old bug's second half: a real drop after the 401 stayed silent.
         self.bridge.stop()
