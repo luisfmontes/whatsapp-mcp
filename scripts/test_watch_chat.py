@@ -8,6 +8,7 @@ runs in a couple of seconds.
 Run: python -m unittest scripts/test_watch_chat.py -v
 """
 import json
+import os
 import queue
 import sqlite3
 import subprocess
@@ -17,6 +18,7 @@ import threading
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parent / "watch_chat.py"
 
@@ -84,6 +86,12 @@ class WatchChatTestCase(unittest.TestCase):
         self._next_id = 0
         self.proc = None
         self._lines = None
+        # The watch looks for the bridge's token in the environment and in the
+        # home folder: neither may be the ones of whoever runs the suite.
+        self.home = Path(self._tmp.name) / "home"
+        (self.home / ".whatsapp-mcp").mkdir(parents=True)
+        self.env = {k: v for k, v in os.environ.items() if k != "WHATSAPP_API_AUTH_TOKEN"}
+        self.env.update(HOME=str(self.home), USERPROFILE=str(self.home))
 
     def _stop_proc(self):
         if self.proc is None:
@@ -138,7 +146,7 @@ class WatchChatTestCase(unittest.TestCase):
             cmd += extra_args
         self.proc = subprocess.Popen(
             cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-            text=True, encoding="utf-8", bufsize=1,
+            text=True, encoding="utf-8", bufsize=1, env=self.env,
         )
         line_queue = queue.Queue()
 
@@ -355,10 +363,15 @@ class FakeBridge:
         # requests get the delay (None = every one).
         self.slow, self.slow_times = 0, None
         self.hits = 0
+        # token: when set, answers like requireBearerToken in main.go.
+        self.token = None
 
         class Handler(http.server.BaseHTTPRequestHandler):
             def do_GET(self):
                 bridge.hits += 1
+                if bridge.token and self.headers.get("Authorization") != f"Bearer {bridge.token}":
+                    self.send_error(401)
+                    return
                 if bridge.slow and bridge.slow_times != 0:
                     if bridge.slow_times is not None:
                         bridge.slow_times -= 1
@@ -473,6 +486,89 @@ class TestBridgeStatus(WatchChatTestCase):
         line = self.next_line(timeout=5)
         self.assertIsNotNone(line)
         self.assertIn("NEW MESSAGES (1)", line)
+
+
+class TestBridgeToken(WatchChatTestCase):
+    """Issue #73: a bridge with API_AUTH_TOKEN answers 401 to a check without
+    the token, and the watch read that as the bridge being down."""
+
+    TOKEN, WRONG = "token-certo-do-teste", "token-errado-do-teste"
+
+    def setUp(self):
+        super().setUp()
+        self.bridge = FakeBridge()
+        self.addCleanup(self.bridge.stop)
+        self.bridge.token = self.TOKEN
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("watch_chat_under_test", SCRIPT)
+        self.wc = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.wc)
+
+    def health(self):
+        with mock.patch.dict(os.environ, self.env, clear=True):
+            return self.wc.bridge_health(self.bridge.url)
+
+    def token_env(self, text):
+        (self.home / ".whatsapp-mcp" / "token.env").write_bytes(text.encode("utf-8"))
+
+    def start_status_watch(self):
+        return self.start_watch(idle=30, extra_args=[
+            "--status-url", self.bridge.url, "--status-interval", "0.1",
+        ])
+
+    def test_token_da_variavel(self):
+        self.env["WHATSAPP_API_AUTH_TOKEN"] = self.TOKEN
+        self.token_env(f"API_AUTH_TOKEN={self.WRONG}\n")  # the variable wins
+        self.assertEqual(self.health(), (True, "", False))
+
+    def test_token_do_token_env(self):
+        for text in (
+            f"# ponte\nOUTRA=x\nAPI_AUTH_TOKEN={self.TOKEN}\n",
+            f'export API_AUTH_TOKEN="{self.TOKEN}"\r\n',
+        ):
+            with self.subTest(text=text):
+                self.token_env(text)
+                self.assertEqual(self.health(), (True, "", False))
+
+    def test_token_ausente_errado_ou_invalido_e_falha_de_autenticacao(self):
+        for text in (None, f"API_AUTH_TOKEN={self.WRONG}\n", "API_AUTH_TOKEN=com espaço\n", "API_AUTH_TOKEN=\n"):
+            with self.subTest(text=text):
+                if text is not None:
+                    self.token_env(text)
+                self.assertEqual(self.health(), (False, self.wc.AUTH_REFUSED, False))
+
+    def test_bridge_sem_token_segue_saudavel(self):
+        self.bridge.token = None
+        self.assertEqual(self.health(), (True, "", False))
+        self.token_env(f"API_AUTH_TOKEN={self.TOKEN}\n")
+        self.assertEqual(self.health(), (True, "", False))
+
+    def test_vigia_com_token_nao_gera_linha(self):
+        self.token_env(f"API_AUTH_TOKEN={self.TOKEN}\n")
+        self.start_status_watch()
+        self.assert_no_line(timeout=1.0)
+        self.assertGreater(self.bridge.hits, 1)
+
+    def test_linha_de_autenticacao_e_queda_real_depois_dela(self):
+        self.env["WHATSAPP_API_AUTH_TOKEN"] = self.WRONG
+        self.start_status_watch()
+        line = self.next_line(timeout=5) or ""
+        self.assertTrue(line.startswith("BRIDGE: autenticação recusada (HTTP 401)"), line)
+        self.assertNotIn("desconectada", line)
+        self.assertNotIn(self.WRONG, line)
+        self.assertNotIn(self.WRONG, " ".join(self.proc.args))
+        self.assert_no_line(timeout=0.5)  # once per transition
+        # The old bug's second half: a real drop after the 401 stayed silent.
+        self.bridge.stop()
+        line = self.next_line(timeout=10) or ""
+        self.assertTrue(line.startswith("BRIDGE: desconectada (sem resposta"), line)
+
+    def test_token_corrigido_com_a_vigia_no_ar(self):
+        self.start_status_watch()
+        self.assertIn("autenticação recusada", self.next_line(timeout=5) or "")
+        self.token_env(f"API_AUTH_TOKEN={self.TOKEN}\n")
+        line = self.next_line(timeout=5) or ""
+        self.assertTrue(line.startswith("BRIDGE: conectada"), line)
 
 
 class TestSaveState(unittest.TestCase):
